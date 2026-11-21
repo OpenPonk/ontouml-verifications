@@ -105,6 +105,19 @@ PartOverAntipatternVerificationTest >> testCheckUpperMultiplicityFor [
 ]
 
 { #category : 'tests' }
+PartOverAntipatternVerificationTest >> testCheckUpperMultiplicityWithUnlimitedBound [
+
+	| whole part componentOf |
+	whole := self createClass: 'Whole' withStereotype: OntoUMLKind.
+	part := self createClass: 'Part' withStereotype: OntoUMLKind.
+	componentOf := self createAssociationFrom: whole to: part with: OntoUMLComponentOf new.
+	componentOf memberEnds second upperValue: (OPUMLLiteralUnlimitedNatural new value: '*').
+	self
+		assert: (self getTestedClass basicNew checkUpperMultiplicityFor: { componentOf })
+		description: 'Part-whole association with unlimited * upper bound must satisfy multiplicity check'
+]
+
+{ #category : 'tests' }
 PartOverAntipatternVerificationTest >> testGetPartWholeAssociationsForFrom [
 
 	| wholeA wholeB partA partB association partWholeAssociationA partWholeAssociationB model testedClassInstance |
@@ -148,6 +161,35 @@ PartOverAntipatternVerificationTest >> testInvalidModel [
 ]
 
 { #category : 'tests' }
+PartOverAntipatternVerificationTest >> testInvalidModelForOverlappingMixinWholes [
+
+	| firstCategory secondCategory commonKind part firstGeneralization secondGeneralization firstComponentOf secondComponentOf model result message |
+	firstCategory := self createClass: 'FirstCategory' withStereotype: OntoUMLCategory.
+	secondCategory := self createClass: 'SecondCategory' withStereotype: OntoUMLCategory.
+	commonKind := self createClass: 'CommonKind' withStereotype: OntoUMLKind.
+	part := self createClass: 'Part' withStereotype: OntoUMLKind.
+	firstGeneralization := self createGeneralizationFor: firstCategory withSpecific: commonKind.
+	secondGeneralization := self createGeneralizationFor: secondCategory withSpecific: commonKind.
+	firstComponentOf := self createAssociationFrom: firstCategory to: part with: OntoUMLComponentOf new.
+	secondComponentOf := self createAssociationFrom: secondCategory to: part with: OntoUMLComponentOf new.
+	model := {
+		         firstCategory.
+		         secondCategory.
+		         commonKind.
+		         part.
+		         firstGeneralization.
+		         secondGeneralization.
+		         firstComponentOf.
+		         secondComponentOf }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: part withModel: model).
+	self assert: result results size equals: 1.
+	message := result results anyOne.
+	self assert: message objectReference identicalTo: part.
+	self assert: message verification class identicalTo: PartOverAntipatternVerification
+]
+
+{ #category : 'tests' }
 PartOverAntipatternVerificationTest >> testNew [
 	self newTest.
 ]
@@ -158,6 +200,34 @@ PartOverAntipatternVerificationTest >> testValidModel [
 	| part model result |
 	model := self getValidModel.
 	part := model first.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: part withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
+PartOverAntipatternVerificationTest >> testValidModelForDisjointMixinWholes [
+
+	| firstCategory secondCategory firstKind secondKind part firstGeneralization secondGeneralization firstComponentOf secondComponentOf model result |
+	firstCategory := self createClass: 'FirstCategory' withStereotype: OntoUMLCategory.
+	secondCategory := self createClass: 'SecondCategory' withStereotype: OntoUMLCategory.
+	firstKind := self createClass: 'FirstKind' withStereotype: OntoUMLKind.
+	secondKind := self createClass: 'SecondKind' withStereotype: OntoUMLKind.
+	part := self createClass: 'Part' withStereotype: OntoUMLKind.
+	firstGeneralization := self createGeneralizationFor: firstCategory withSpecific: firstKind.
+	secondGeneralization := self createGeneralizationFor: secondCategory withSpecific: secondKind.
+	firstComponentOf := self createAssociationFrom: firstCategory to: part with: OntoUMLComponentOf new.
+	secondComponentOf := self createAssociationFrom: secondCategory to: part with: OntoUMLComponentOf new.
+	model := {
+		         firstCategory.
+		         secondCategory.
+		         firstKind.
+		         secondKind.
+		         part.
+		         firstGeneralization.
+		         secondGeneralization.
+		         firstComponentOf.
+		         secondComponentOf }.
 	result := VerificationResults new.
 	result addResults: (self getTestedClass verify: part withModel: model).
 	self assertEmpty: result results

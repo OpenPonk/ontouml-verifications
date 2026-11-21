@@ -77,18 +77,19 @@ RelOverAntipatternVerification >> getMediatedEndsFor: aRelator from: aModel [
 
 { #category : 'verification' }
 RelOverAntipatternVerification >> verifyObject: aVerifiedRelator withModel: aVerifiedModel [
+
 	| mediatedEnds mixins |
 	mediatedEnds := self getMediatedEndsFor: aVerifiedRelator from: aVerifiedModel.
-	mediatedEnds ifEmpty: [ ^{} ].
-	mixins := mediatedEnds select: [ :entity | OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'MixinClass'. ].
-	((self checkUpperMultiplicityFor: mediatedEnds) and: 
-		((self checkForOverlap: mediatedEnds) "or: [self checkOverlapForMixins: mixins from: aVerifiedModel]")) ifFalse: [ ^ {}. ].
-	"else"
-	^ { VerificationMessageWarning 
-			createFor: aVerifiedRelator 
-			withVerification: self 
-			withText: 'Relator ' ,
-				aVerifiedRelator name,
-				' is mediated by multiple elements with possible overlap.'
-			documentationReference: OntoUMLDotOrgReferences getDefinitionReferenceForRelOver. }
+	mediatedEnds ifEmpty: [ ^ {  } ].
+	mixins := mediatedEnds select: [ :end | OntoUMLModelQuery isStereotypeOf: end type oclKindOf: 'MixinClass' ] thenCollect: #type.
+	((self checkUpperMultiplicityFor: mediatedEnds) and: [
+		 (self checkForOverlap: mediatedEnds) or: [ self checkOverlapForMixins: mixins from: aVerifiedModel ] ]) ifFalse: [ ^ {  } ].
+	^ { (VerificationMessageWarning
+		   createFor: aVerifiedRelator
+		   withVerification: self
+		   withText: (String streamContents: [ :stream |
+					    stream << 'Relator '.
+					    stream << aVerifiedRelator name.
+					    stream << ' is mediated by multiple elements with possible overlap.' ])
+		   documentationReference: OntoUMLDotOrgReferences getDefinitionReferenceForRelOver) }
 ]

@@ -32,18 +32,26 @@ HetCollAntipatternVerification class >> verifiedStereotypes [
 
 { #category : 'verification' }
 HetCollAntipatternVerification >> isApplicableFor: aElement in: aModel [
-	| ancestors stereotype | 
+
+	| ancestors stereotype |
 	stereotype := OntoUMLModelQuery getStereotypeClass: aElement.
-	stereotype = OntoUMLCollective ifTrue: [ ^ true. ].
+	stereotype = OntoUMLCollective ifTrue: [ ^ true ].
 	ancestors := OntoUMLModelQuery getAncestorsFor: aElement.
-	({ OntoUMLRole. OntoUMLPhase. OntoUMLSubKind. } includes: stereotype) ifTrue: 
-		[ (ancestors anySatisfy: [ :ancestor | 
-			(OntoUMLModelQuery getStereotypeClass: ancestor) = OntoUMLCollective. ]) ifTrue: [ ^true ]. ].
-	({ OntoUMLRoleMixin. OntoUMLMixin. OntoUMLCategory. OntoUMLPhaseMixin. } includes: stereotype) ifTrue: 
-		[ ^ ((OntoUMLModelQuery getChildrenOf: aElement from: aModel) select: [ :child |
-			 OntoUMLModelQuery isStereotypeOf: child oclKindOf: 'Sortal' ]) 
-				allSatisfy: [:child | self isApplicableFor: child in: aModel]. ].
-	^false.
+	({
+		 OntoUMLRole.
+		 OntoUMLPhase.
+		 OntoUMLSubKind } includes: stereotype) ifTrue: [
+		(ancestors anySatisfy: [ :ancestor | (OntoUMLModelQuery getStereotypeClass: ancestor) = OntoUMLCollective ]) ifTrue: [ ^ true ] ].
+	({
+		 OntoUMLRoleMixin.
+		 OntoUMLMixin.
+		 OntoUMLCategory.
+		 OntoUMLPhaseMixin } includes: stereotype) ifTrue: [
+			| sortalChildren |
+			sortalChildren := (OntoUMLModelQuery getChildrenOf: aElement from: aModel) select: [ :child |
+				                  OntoUMLModelQuery isStereotypeOf: child oclKindOf: 'Sortal' ].
+			^ sortalChildren isNotEmpty and: [ sortalChildren allSatisfy: [ :child | self isApplicableFor: child in: aModel ] ] ].
+	^ false
 ]
 
 { #category : 'verification' }

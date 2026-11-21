@@ -59,33 +59,6 @@ RelSpecsAntipatternVerificationTest >> testCanVerify [
 ]
 
 { #category : 'tests' }
-RelSpecsAntipatternVerificationTest >> testContainsAncestorOrSelfOf [
-
-	| firstKind firstSubKind secondKind secondSubKind ancestorSet |
-	firstKind := self createClass: 'firstKind' withStereotype: OntoUMLKind.
-	secondKind := self createClass: 'secondKind' withStereotype: OntoUMLKind.
-	firstSubKind := self createClass: 'firstSubKind' withStereotype: OntoUMLSubKind.
-	secondSubKind := self createClass: 'secondSubKind' withStereotype: OntoUMLSubKind.
-	self createGeneralizationFor: firstKind withSpecific: firstSubKind.
-	self createGeneralizationFor: secondKind withSpecific: secondSubKind.
-	ancestorSet := {
-		               firstSubKind.
-		               firstKind }.
-	self
-		assert: (self getTestedClass basicNew contains: ancestorSet ancestorOrSelfOf: firstSubKind)
-		description: 'Ancestor set must match self firstSubKind'.
-	self
-		assert: (self getTestedClass basicNew contains: ancestorSet ancestorOrSelfOf: firstKind)
-		description: 'Ancestor set must match ancestor firstKind'.
-	self
-		deny: (self getTestedClass basicNew contains: ancestorSet ancestorOrSelfOf: secondSubKind)
-		description: 'Ancestor set must not match unrelated secondSubKind'.
-	self
-		deny: (self getTestedClass basicNew contains: ancestorSet ancestorOrSelfOf: secondKind)
-		description: 'Ancestor set must not match unrelated secondKind'
-]
-
-{ #category : 'tests' }
 RelSpecsAntipatternVerificationTest >> testInvalidModel [
 
 	| firstAssociation model result message |

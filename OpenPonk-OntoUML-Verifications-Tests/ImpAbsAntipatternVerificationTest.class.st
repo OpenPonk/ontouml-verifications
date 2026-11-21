@@ -19,7 +19,7 @@ ImpAbsAntipatternVerificationTest >> getVerifiedClass [
 	^ OPUMLAssociation.
 ]
 
-{ #category : 'constants' }
+{ #category : 'tests' }
 ImpAbsAntipatternVerificationTest >> testCanVerify [
 	self canVerifyTest.
 ]
@@ -115,7 +115,7 @@ ImpAbsAntipatternVerificationTest >> testInvalidModel [
 	self assert: message documentationReference equals: 'https://ontouml.readthedocs.io/en/latest/anti-patterns/ImpAbs/index.html'
 ]
 
-{ #category : 'constants' }
+{ #category : 'tests' }
 ImpAbsAntipatternVerificationTest >> testNew [
 	self newTest.
 ]
@@ -145,12 +145,12 @@ ImpAbsAntipatternVerificationTest >> testValidModel [
 	self assertEmpty: result results
 ]
 
-{ #category : 'constants' }
+{ #category : 'tests' }
 ImpAbsAntipatternVerificationTest >> testVerifiedClass [
 	self verifiedClassTest.
 ]
 
-{ #category : 'constants' }
+{ #category : 'tests' }
 ImpAbsAntipatternVerificationTest >> testVerifyObjectWithModel [
 	self testInvalidModel.
 	self testValidModel.

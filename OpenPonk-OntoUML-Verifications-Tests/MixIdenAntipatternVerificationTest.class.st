@@ -35,6 +35,17 @@ MixIdenAntipatternVerificationTest >> testCanVerify [
 ]
 
 { #category : 'tests' }
+MixIdenAntipatternVerificationTest >> testGetIdentityProviderHandlesCyclicHierarchy [
+
+	| firstSubKind secondSubKind |
+	firstSubKind := self createClass: 'FirstSubKind' withStereotype: OntoUMLSubKind.
+	secondSubKind := self createClass: 'SecondSubKind' withStereotype: OntoUMLSubKind.
+	self createGeneralizationFor: secondSubKind withSpecific: firstSubKind.
+	self createGeneralizationFor: firstSubKind withSpecific: secondSubKind.
+	self assert: (self getTestedClass basicNew getIdentityProviderFor: firstSubKind) identicalTo: nil
+]
+
+{ #category : 'tests' }
 MixIdenAntipatternVerificationTest >> testInvalidModel [
 
 	| nonsortal sortalA sortalB identityProvider genIA genIB genNA genNB model result message |

@@ -79,56 +79,32 @@ RelCompAntipatternVerificationTest >> testCanVerify [
 { #category : 'tests' }
 RelCompAntipatternVerificationTest >> testCheckBoundsFor [
 
-	| kindA kindB associationA associationB testedClassInstance |
+	| firstKind secondKind firstAssociation secondAssociation testedClassInstance |
 	testedClassInstance := self getTestedClass basicNew.
-	kindA := self createClass: 'kindA' withStereotype: OntoUMLKind.
-	kindB := self createClass: 'kindB' withStereotype: OntoUMLKind.
-	associationA := self createAssociationFrom: kindA to: kindB.
-	associationA memberEnds first lowerValue: (OPUMLLiteralUnlimitedNatural new value: '*').
-	associationA memberEnds first upperValue value: 3.
-	associationA memberEnds second lowerValue value: 4.
-	associationA memberEnds second upperValue value: 1.
-	associationB := self createAssociationFrom: kindA to: kindB.
-	associationB memberEnds first lowerValue: (OPUMLLiteralUnlimitedNatural new value: '*').
-	associationB memberEnds first upperValue value: 1.
-	associationB memberEnds second lowerValue value: 0.
-	associationB memberEnds second upperValue: (OPUMLLiteralUnlimitedNatural new value: '*').
+	firstKind := self createClass: 'FirstKind' withStereotype: OntoUMLKind.
+	secondKind := self createClass: 'SecondKind' withStereotype: OntoUMLKind.
+	firstAssociation := self createAssociationFrom: firstKind to: secondKind.
+	firstAssociation memberEnds first lowerValue: (OPUMLLiteralInteger new value: 1).
+	firstAssociation memberEnds first upperValue: (OPUMLLiteralUnlimitedNatural new value: 3).
+	firstAssociation memberEnds second lowerValue: (OPUMLLiteralInteger new value: 2).
+	firstAssociation memberEnds second upperValue: (OPUMLLiteralUnlimitedNatural new value: '*').
+	secondAssociation := self createAssociationFrom: firstKind to: secondKind.
+	secondAssociation memberEnds first lowerValue: (OPUMLLiteralInteger new value: 1).
+	secondAssociation memberEnds first upperValue: (OPUMLLiteralUnlimitedNatural new value: 1).
+	secondAssociation memberEnds second lowerValue: (OPUMLLiteralInteger new value: 0).
+	secondAssociation memberEnds second upperValue: (OPUMLLiteralUnlimitedNatural new value: '*').
 	self
-		assert: (testedClassInstance checkBoundsFor: associationA memberEnds first)
-		description: 'End with upper > 1 and lower > 0 must satisfy checkBoundsFor:'.
+		assert: (testedClassInstance checkBoundsFor: firstAssociation memberEnds first)
+		description: 'End with upper = 3 and lower = 1 must satisfy checkBoundsFor:'.
 	self
-		deny: (testedClassInstance checkBoundsFor: associationA memberEnds second)
+		assert: (testedClassInstance checkBoundsFor: firstAssociation memberEnds second)
+		description: 'End with upper = * and lower = 2 must satisfy checkBoundsFor:'.
+	self
+		deny: (testedClassInstance checkBoundsFor: secondAssociation memberEnds first)
 		description: 'End with upper = 1 must not satisfy checkBoundsFor:'.
 	self
-		deny: (testedClassInstance checkBoundsFor: associationB memberEnds first)
-		description: 'End with upper = 1 must not satisfy checkBoundsFor:'.
-	self
-		deny: (testedClassInstance checkBoundsFor: associationB memberEnds second)
+		deny: (testedClassInstance checkBoundsFor: secondAssociation memberEnds second)
 		description: 'End with lower = 0 must not satisfy checkBoundsFor:'
-]
-
-{ #category : 'tests' }
-RelCompAntipatternVerificationTest >> testContainsAncestorOrSelfOf [
-
-	| kind subkindA subkindB subkindC kindB testedClassInstance ancestorTree |
-	testedClassInstance := self getTestedClass basicNew.
-	kind := self createClass: 'kind' withStereotype: OntoUMLKind.
-	kindB := self createClass: 'kindB' withStereotype: OntoUMLKind.
-	subkindA := self createClass: 'subkindA' withStereotype: OntoUMLSubKind.
-	subkindB := self createClass: 'subkindB' withStereotype: OntoUMLSubKind.
-	subkindC := self createClass: 'subkindC' withStereotype: OntoUMLSubKind.
-	self createGeneralizationFor: kind withSpecific: subkindA.
-	self createGeneralizationFor: kind withSpecific: subkindB.
-	self createGeneralizationFor: subkindB withSpecific: subkindC.
-
-	ancestorTree := OntoUMLModelQuery getAncestorsFor: subkindA.
-	ancestorTree add: subkindA.
-	self
-		assert: (testedClassInstance contains: ancestorTree ancestorOrSelfOf: subkindC)
-		description: 'Ancestor tree containing common kind ancestor must match subkindC'.
-	self
-		deny: (testedClassInstance contains: ancestorTree ancestorOrSelfOf: kindB)
-		description: 'Ancestor tree must not match unrelated kindB'
 ]
 
 { #category : 'tests' }
@@ -170,6 +146,17 @@ RelCompAntipatternVerificationTest >> testRelCompExistsBetweenAnd [
 	self
 		assert: (self getTestedClass basicNew relCompExistsBetween: associationA and: associationB)
 		description: 'Invalid model associations must trigger RelComp'
+]
+
+{ #category : 'tests' }
+RelCompAntipatternVerificationTest >> testRelCompExistsBetweenSameAssociation [
+
+	| model association |
+	model := self getInvalidModel.
+	association := model first.
+	self
+		deny: (self getTestedClass basicNew relCompExistsBetween: association and: association)
+		description: 'Association compared with itself must not trigger RelComp'
 ]
 
 { #category : 'tests' }

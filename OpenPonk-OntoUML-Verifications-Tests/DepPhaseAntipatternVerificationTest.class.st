@@ -57,6 +57,30 @@ DepPhaseAntipatternVerificationTest >> testInvalidModel [
 ]
 
 { #category : 'tests' }
+DepPhaseAntipatternVerificationTest >> testInvalidModelWithPhaseAsTarget [
+
+	| kind phase relator generalization mediation model result message |
+	kind := self createClass: 'Kind' withStereotype: OntoUMLKind.
+	phase := self createClass: 'Phase' withStereotype: OntoUMLPhase.
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	generalization := self createGeneralizationFor: kind withSpecific: phase.
+	mediation := self createAssociationFrom: relator to: phase with: OntoUMLMediation new.
+	model := {
+		         kind.
+		         phase.
+		         relator.
+		         generalization.
+		         mediation }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: mediation withModel: model).
+	self assert: result results size equals: 1.
+	message := result results anyOne.
+	self assert: message class identicalTo: VerificationMessageWarning.
+	self assert: message objectReference identicalTo: phase.
+	self assert: message messageText equals: 'Phase Phase is part of Mediation association.'
+]
+
+{ #category : 'tests' }
 DepPhaseAntipatternVerificationTest >> testNew [
 	self newTest.
 ]

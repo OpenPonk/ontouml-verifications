@@ -39,27 +39,36 @@ BinOverAntipatternVerification >> calculateIdentityPathFor: aSource withProvider
 
 { #category : 'verification' }
 BinOverAntipatternVerification >> checkBinOverFor: aSource and: aTarget from: aModel [
-	| sourceStereotype targetStereotype sourceAndAncestors targetAndAncestors | 
+
+	| sourceStereotype targetStereotype sourceAndAncestors targetAndAncestors |
 	sourceStereotype := OntoUMLModelQuery getStereotype: aSource.
 	targetStereotype := OntoUMLModelQuery getStereotype: aTarget.
 	sourceAndAncestors := OntoUMLModelQuery getAncestorsFor: aSource.
 	sourceAndAncestors add: aSource.
 	targetAndAncestors := OntoUMLModelQuery getAncestorsFor: aTarget.
 	targetAndAncestors add: aTarget.
-	
-	aSource = aTarget ifTrue: [ ^ true. ].
-	(sourceAndAncestors includes: aTarget) ifTrue: [ ^ true. ].
-	(targetAndAncestors includes: aSource) ifTrue: [ ^ true. ].
-	((OntoUMLModelQuery is: sourceStereotype oclKindOf: 'Sortal') and: 
-		(OntoUMLModelQuery is: targetStereotype oclKindOf: 'Sortal')) ifTrue:
-			[ ^ self checkIdentityOverlapFor: aSource withAncestors: sourceAndAncestors and: aTarget withAncestors: targetAndAncestors. ].
-	(({ OntoUMLRelator. OntoUMLMode. } includes: sourceStereotype class) and: 
-		({ OntoUMLRelator. OntoUMLMode. } includes: targetStereotype)) ifTrue:
-			[ ^ self checkOverlapFor: sourceAndAncestors and: targetAndAncestors. ].
-	((OntoUMLModelQuery is: sourceStereotype oclKindOf: 'MixinClass') and: 
-		(OntoUMLModelQuery is: targetStereotype oclKindOf: 'MixinClass')) ifTrue:
-			[ ^ self checkBinOverForMixins: aSource and: aTarget from: aModel. ].
-	^ false.
+
+	aSource = aTarget ifTrue: [ ^ true ].
+	(sourceAndAncestors includes: aTarget) ifTrue: [ ^ true ].
+	(targetAndAncestors includes: aSource) ifTrue: [ ^ true ].
+	((OntoUMLModelQuery is: sourceStereotype oclKindOf: 'Sortal') and: [ OntoUMLModelQuery is: targetStereotype oclKindOf: 'Sortal' ])
+		ifTrue: [
+				^ self
+					  checkIdentityOverlapFor: aSource
+					  withAncestors: sourceAndAncestors
+					  and: aTarget
+					  withAncestors: targetAndAncestors ].
+	(({
+		  OntoUMLRelator.
+		  OntoUMLMode } includes: sourceStereotype class) and: [
+			 {
+				 OntoUMLRelator.
+				 OntoUMLMode } includes: targetStereotype class ]) ifTrue: [
+		^ self checkOverlapFor: sourceAndAncestors and: targetAndAncestors ].
+	((OntoUMLModelQuery is: sourceStereotype oclKindOf: 'MixinClass') and: [
+		 OntoUMLModelQuery is: targetStereotype oclKindOf: 'MixinClass' ]) ifTrue: [
+		^ self checkBinOverForMixins: aSource and: aTarget from: aModel ].
+	^ false
 ]
 
 { #category : 'verification' }

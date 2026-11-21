@@ -23,13 +23,15 @@ UndefPhaseAntipatternVerification class >> abbreviation [
 { #category : 'instance creation' }
 UndefPhaseAntipatternVerification class >> canVerify: aVerifiedObject [
 	"Checks that aVerifiedObject is generalization set."
-	(super canVerify: aVerifiedObject) ifFalse: [ ^ false. ].	
+
+	(super canVerify: aVerifiedObject) ifFalse: [ ^ false ].
 	"Checks that generalization set contains at least one generalization."
-	(aVerifiedObject generalizations ifNil: [ ^ false. ]) ifEmpty: [ ^ false. ].
+	aVerifiedObject generalizations ifEmpty: [ ^ false ].
 	"Checks that the general is not non-sortal."
-	(OntoUMLModelQuery isStereotypeOf: aVerifiedObject generalizations first oclKindOf: 'MixinClass') ifTrue: [ ^ false. ].
+	(OntoUMLModelQuery isStereotypeOf: aVerifiedObject generalizations first general oclKindOf: 'MixinClass') ifTrue: [ ^ false ].
 	"Allow only if all specifics are phases."
-	^ aVerifiedObject generalizations allSatisfy: [ :generalization | (OntoUMLModelQuery getStereotypeClass: generalization specific) = OntoUMLPhase. ].
+	^ aVerifiedObject generalizations allSatisfy: [ :generalization |
+		  (OntoUMLModelQuery getStereotypeClass: generalization specific) = OntoUMLPhase ]
 ]
 
 { #category : 'constants' }

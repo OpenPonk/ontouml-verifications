@@ -27,20 +27,13 @@ RelCompAntipatternVerification class >> verifiedClass [
 
 { #category : 'verification' }
 RelCompAntipatternVerification >> checkBoundsFor: aEnd [
-	| upper lower |
-	upper := aEnd upperBound = '*' ifTrue: [ Float infinity. ] ifFalse: [ aEnd upperBound ].
-	lower := aEnd lowerBound = '*' ifTrue: [ Float infinity. ] ifFalse: [ aEnd lowerBound ].
-	^ (upper > 1) and: (lower > 0).
-		
-	
-]
 
-{ #category : 'verification' }
-RelCompAntipatternVerification >> contains: aOriginSet ancestorOrSelfOf: aTarget [
-	| ancestorSet |
-	(aOriginSet includes: aTarget) ifTrue: [ ^ true ].
-	ancestorSet := OntoUMLModelQuery getAncestorsFor: aTarget.
-	^ aOriginSet anySatisfy: [ :origin | (ancestorSet includes: origin) ].
+	| upper lower |
+	upper := aEnd upperBound = '*'
+		         ifTrue: [ Float infinity ]
+		         ifFalse: [ aEnd upperBound ].
+	lower := aEnd lowerBound.
+	^ upper > 1 and: [ lower > 0 ]
 ]
 
 { #category : 'verification' }

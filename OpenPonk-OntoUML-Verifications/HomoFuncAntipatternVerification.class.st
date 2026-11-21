@@ -60,27 +60,27 @@ HomoFuncAntipatternVerification >> isFunctionalComplex: aElement in: aModel [
 
 { #category : 'verification' }
 HomoFuncAntipatternVerification >> verifyObject: aVerifiedAssociation withModel: aVerifiedModel [
+
 	| whole partEnd wholeAncestorsAndDescendants |
-	whole :=	OntoUMLModelQuery getSourceFrom: aVerifiedAssociation.
-	partEnd := OntoUMLModelQuery getTargetEndFrom: aVerifiedAssociation.	
+	whole := OntoUMLModelQuery getSourceFrom: aVerifiedAssociation.
+	partEnd := OntoUMLModelQuery getTargetEndFrom: aVerifiedAssociation.
 	"lowerBound multiplicity for part must be >= 2"
-	((partEnd lower = '*') or: (partEnd lower >= 2)) ifFalse: [ ^ {}. ].
+	partEnd lower >= 2 ifFalse: [ ^ {  } ].
 	"whole has to be functional complex"
-	(self isFunctionalComplex: whole in: aVerifiedModel) ifFalse: [ ^ {}. ].
+	(self isFunctionalComplex: whole in: aVerifiedModel) ifFalse: [ ^ {  } ].
 	"whole cannot have any other direct or indirect componentOf connections"
 	wholeAncestorsAndDescendants := self getSortalDescendantsFor: whole from: aVerifiedModel.
 	wholeAncestorsAndDescendants addAll: (OntoUMLModelQuery getAncestorsFor: whole).
 	wholeAncestorsAndDescendants add: whole.
-	((OntoUMLModelQuery getAssociationsFrom: aVerifiedModel  withStereotype: OntoUMLComponentOf)
-			anySatisfy: [ :componentOf | (wholeAncestorsAndDescendants includes: componentOf memberEnds first type)
-				 and: (componentOf memberEnds second type ~= partEnd type). ])
-		ifTrue: [ ^ {}. ].
-	"else"
-	^ { VerificationMessageWarning 
-			createFor: whole 
-			withVerification: self 
-			withText: 'Functional complex ' ,
-				whole name,
-				' is composed from single unique type of part.'
-			documentationReference: OntoUMLDotOrgReferences getDefinitionReferenceForHomoFunc. }.
+	((OntoUMLModelQuery getAssociationsFrom: aVerifiedModel withStereotype: OntoUMLComponentOf) anySatisfy: [ :componentOf |
+			 (wholeAncestorsAndDescendants includes: componentOf memberEnds first type) and: [
+				 componentOf memberEnds second type ~= partEnd type ] ]) ifTrue: [ ^ {  } ].
+	^ { (VerificationMessageWarning
+		   createFor: whole
+		   withVerification: self
+		   withText: (String streamContents: [ :stream |
+					    stream << 'Functional complex '.
+					    stream << whole name.
+					    stream << ' is composed from single unique type of part.' ])
+		   documentationReference: OntoUMLDotOrgReferences getDefinitionReferenceForHomoFunc) }
 ]

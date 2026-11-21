@@ -183,6 +183,40 @@ HomoFuncAntipatternVerificationTest >> testValidModel [
 ]
 
 { #category : 'tests' }
+HomoFuncAntipatternVerificationTest >> testValidModelForNonFunctionalComplexWhole [
+
+	| collective part componentOf model result |
+	collective := self createClass: 'Collective' withStereotype: OntoUMLCollective.
+	part := self createClass: 'Part' withStereotype: OntoUMLKind.
+	componentOf := self createAssociationFrom: collective to: part with: OntoUMLComponentOf new.
+	componentOf memberEnds second lowerValue: (OPUMLLiteralInteger new value: 2).
+	model := {
+		         collective.
+		         part.
+		         componentOf }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: componentOf withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
+HomoFuncAntipatternVerificationTest >> testValidModelWithLowerBoundLessThanTwo [
+
+	| whole part componentOf model result |
+	whole := self createClass: 'Whole' withStereotype: OntoUMLKind.
+	part := self createClass: 'Part' withStereotype: OntoUMLKind.
+	componentOf := self createAssociationFrom: whole to: part with: OntoUMLComponentOf new.
+	componentOf memberEnds second lowerValue: (OPUMLLiteralInteger new value: 1).
+	model := {
+		         whole.
+		         part.
+		         componentOf }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: componentOf withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
 HomoFuncAntipatternVerificationTest >> testVerifiedClass [
 	self verifiedClassTest.
 ]

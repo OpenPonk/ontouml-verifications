@@ -42,6 +42,43 @@ VerificationTest >> testAbbreviations [
 ]
 
 { #category : 'tests' }
+VerificationTest >> testAntipatternAbbreviations [
+
+	| expected |
+	expected := {
+		            (BinOverAntipatternVerification -> 'BinOver').
+		            (DecIntAntipatternVerification -> 'DecInt').
+		            (DepPhaseAntipatternVerification -> 'DepPhase').
+		            (FreeRoleAntipatternVerification -> 'FreeRole').
+		            (GSRigAntipatternVerification -> 'GSRig').
+		            (HetCollAntipatternVerification -> 'HetColl').
+		            (HomoFuncAntipatternVerification -> 'HomoFunc').
+		            (ImpAbsAntipatternVerification -> 'ImpAbs').
+		            (MixIdenAntipatternVerification -> 'MixIden').
+		            (MixRigAntipatternVerification -> 'MixRig').
+		            (MultDepAntipatternVerification -> 'MultDep').
+		            (PartOverAntipatternVerification -> 'PartOver').
+		            (RelCompAntipatternVerification -> 'RelComp').
+		            (RelOverAntipatternVerification -> 'RelOver').
+		            (RelRigAntipatternVerification -> 'RelRig').
+		            (RelSpecAntipatternVerification -> 'RelSpec').
+		            (RepRelAntipatternVerification -> 'RepRel').
+		            (UndefFormalAntipatternVerification -> 'UndefFormal').
+		            (UndefPhaseAntipatternVerification -> 'UndefPhase').
+		            (WholeOverAntipatternVerification -> 'WholeOver') }.
+	expected do: [ :association |
+			| verificationClass expectedAbbreviation reference |
+			verificationClass := association key.
+			expectedAbbreviation := association value.
+			self assert: verificationClass abbreviation equals: expectedAbbreviation.
+			reference := OntoUMLDotOrgReferences getDefinitionReferenceForClass: verificationClass.
+			self assert: reference isString description: 'Documentation reference must be a string'.
+			self
+				assert: (reference includesSubstring: expectedAbbreviation)
+				description: 'Documentation reference must contain antipattern abbreviation' ]
+]
+
+{ #category : 'tests' }
 VerificationTest >> testCanVerify [
 
 	self

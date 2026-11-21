@@ -56,6 +56,59 @@ MixRigAntipatternVerificationTest >> testInvalidModel [
 ]
 
 { #category : 'tests' }
+MixRigAntipatternVerificationTest >> testInvalidModelWithNestedMixin [
+
+	| rootMixin nestedMixin kind collective firstGeneralization secondGeneralization thirdGeneralization model result message |
+	rootMixin := self createClass: 'RootMixin' withStereotype: OntoUMLMixin.
+	nestedMixin := self createClass: 'NestedMixin' withStereotype: OntoUMLMixin.
+	kind := self createClass: 'Kind' withStereotype: OntoUMLKind.
+	collective := self createClass: 'Collective' withStereotype: OntoUMLCollective.
+	firstGeneralization := self createGeneralizationFor: rootMixin withSpecific: nestedMixin.
+	secondGeneralization := self createGeneralizationFor: nestedMixin withSpecific: kind.
+	thirdGeneralization := self createGeneralizationFor: nestedMixin withSpecific: collective.
+	model := {
+		         rootMixin.
+		         nestedMixin.
+		         kind.
+		         collective.
+		         firstGeneralization.
+		         secondGeneralization.
+		         thirdGeneralization }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: rootMixin withModel: model).
+	self assert: result results size equals: 1.
+	message := result results anyOne.
+	self assert: message objectReference identicalTo: rootMixin.
+	self assert: message messageText equals: 'All subtypes of Mixin RootMixin have same rigidity.'
+]
+
+{ #category : 'tests' }
+MixRigAntipatternVerificationTest >> testNestedMixinCycleTerminates [
+
+	| rootMixin nestedMixin kind phase firstGeneralization secondGeneralization thirdGeneralization fourthGeneralization model result |
+	rootMixin := self createClass: 'RootMixin' withStereotype: OntoUMLMixin.
+	nestedMixin := self createClass: 'NestedMixin' withStereotype: OntoUMLMixin.
+	kind := self createClass: 'Kind' withStereotype: OntoUMLKind.
+	phase := self createClass: 'Phase' withStereotype: OntoUMLPhase.
+	firstGeneralization := self createGeneralizationFor: rootMixin withSpecific: nestedMixin.
+	secondGeneralization := self createGeneralizationFor: nestedMixin withSpecific: rootMixin.
+	thirdGeneralization := self createGeneralizationFor: nestedMixin withSpecific: kind.
+	fourthGeneralization := self createGeneralizationFor: nestedMixin withSpecific: phase.
+	model := {
+		         rootMixin.
+		         nestedMixin.
+		         kind.
+		         phase.
+		         firstGeneralization.
+		         secondGeneralization.
+		         thirdGeneralization.
+		         fourthGeneralization }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: rootMixin withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
 MixRigAntipatternVerificationTest >> testNew [
 	self newTest.
 ]
@@ -79,6 +132,32 @@ MixRigAntipatternVerificationTest >> testValidModel [
 		         thirdGeneralization }.
 	result := VerificationResults new.
 	result addResults: (self getTestedClass verify: mixin withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
+MixRigAntipatternVerificationTest >> testValidModelWithNestedMixin [
+
+	| rootMixin nestedMixin kind phase firstGeneralization secondGeneralization thirdGeneralization fourthGeneralization model result |
+	rootMixin := self createClass: 'RootMixin' withStereotype: OntoUMLMixin.
+	nestedMixin := self createClass: 'NestedMixin' withStereotype: OntoUMLMixin.
+	kind := self createClass: 'Kind' withStereotype: OntoUMLKind.
+	phase := self createClass: 'Phase' withStereotype: OntoUMLPhase.
+	firstGeneralization := self createGeneralizationFor: rootMixin withSpecific: nestedMixin.
+	secondGeneralization := self createGeneralizationFor: nestedMixin withSpecific: kind.
+	thirdGeneralization := self createGeneralizationFor: nestedMixin withSpecific: phase.
+	fourthGeneralization := self createGeneralizationFor: kind withSpecific: phase.
+	model := {
+		         rootMixin.
+		         nestedMixin.
+		         kind.
+		         phase.
+		         firstGeneralization.
+		         secondGeneralization.
+		         thirdGeneralization.
+		         fourthGeneralization }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: rootMixin withModel: model).
 	self assertEmpty: result results
 ]
 

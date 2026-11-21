@@ -101,6 +101,19 @@ RelOverAntipatternVerificationTest >> testCheckUpperMultiplicityFor [
 ]
 
 { #category : 'tests' }
+RelOverAntipatternVerificationTest >> testCheckUpperMultiplicityWithUnlimitedBound [
+
+	| relator kind mediation |
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	kind := self createClass: 'Kind' withStereotype: OntoUMLKind.
+	mediation := self createAssociationFrom: relator to: kind with: OntoUMLMediation new.
+	mediation memberEnds second upperValue: (OPUMLLiteralUnlimitedNatural new value: '*').
+	self
+		assert: (self getTestedClass basicNew checkUpperMultiplicityFor: { mediation memberEnds second })
+		description: 'Mediated end with unlimited * upper bound must exceed 2'
+]
+
+{ #category : 'tests' }
 RelOverAntipatternVerificationTest >> testGetMediatedEndsForFrom [
 
 	| relator mediatedObjects model |
@@ -130,6 +143,39 @@ RelOverAntipatternVerificationTest >> testInvalidModel [
 ]
 
 { #category : 'tests' }
+RelOverAntipatternVerificationTest >> testInvalidModelForOverlappingMixins [
+
+	| relator firstCategory secondCategory commonKind firstGeneralization secondGeneralization firstMediation secondMediation model result message |
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	firstCategory := self createClass: 'FirstCategory' withStereotype: OntoUMLCategory.
+	secondCategory := self createClass: 'SecondCategory' withStereotype: OntoUMLCategory.
+	commonKind := self createClass: 'CommonKind' withStereotype: OntoUMLKind.
+	firstGeneralization := self createGeneralizationFor: firstCategory withSpecific: commonKind.
+	secondGeneralization := self createGeneralizationFor: secondCategory withSpecific: commonKind.
+	firstMediation := self createAssociationFrom: relator to: firstCategory.
+	firstMediation applyStereotype: OntoUMLMediation new.
+	firstMediation memberEnds second upperValue: (OPUMLLiteralUnlimitedNatural new value: 2).
+	secondMediation := self createAssociationFrom: relator to: secondCategory.
+	secondMediation applyStereotype: OntoUMLMediation new.
+	model := {
+		         relator.
+		         firstCategory.
+		         secondCategory.
+		         commonKind.
+		         firstGeneralization.
+		         secondGeneralization.
+		         firstMediation.
+		         secondMediation }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: relator withModel: model).
+	self assert: result results size equals: 1.
+	message := result results anyOne.
+	self assert: message class identicalTo: VerificationMessageWarning.
+	self assert: message objectReference identicalTo: relator.
+	self assert: message verification class identicalTo: RelOverAntipatternVerification
+]
+
+{ #category : 'tests' }
 RelOverAntipatternVerificationTest >> testNew [
 	self newTest.
 ]
@@ -140,6 +186,46 @@ RelOverAntipatternVerificationTest >> testValidModel [
 	| relator model result |
 	model := self getValidModel.
 	relator := model first.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: relator withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
+RelOverAntipatternVerificationTest >> testValidModelForDisjointMixins [
+
+	| relator firstCategory secondCategory firstKind secondKind firstGeneralization secondGeneralization firstMediation secondMediation model result |
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	firstCategory := self createClass: 'FirstCategory' withStereotype: OntoUMLCategory.
+	secondCategory := self createClass: 'SecondCategory' withStereotype: OntoUMLCategory.
+	firstKind := self createClass: 'FirstKind' withStereotype: OntoUMLKind.
+	secondKind := self createClass: 'SecondKind' withStereotype: OntoUMLKind.
+	firstGeneralization := self createGeneralizationFor: firstCategory withSpecific: firstKind.
+	secondGeneralization := self createGeneralizationFor: secondCategory withSpecific: secondKind.
+	firstMediation := self createAssociationFrom: relator to: firstCategory with: OntoUMLMediation new.
+	firstMediation memberEnds second upperValue: (OPUMLLiteralUnlimitedNatural new value: 2).
+	secondMediation := self createAssociationFrom: relator to: secondCategory with: OntoUMLMediation new.
+	model := {
+		         relator.
+		         firstCategory.
+		         secondCategory.
+		         firstKind.
+		         secondKind.
+		         firstGeneralization.
+		         secondGeneralization.
+		         firstMediation.
+		         secondMediation }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: relator withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
+RelOverAntipatternVerificationTest >> testValidModelWithNoMediations [
+
+	| relator model result |
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	model := { relator }.
 	result := VerificationResults new.
 	result addResults: (self getTestedClass verify: relator withModel: model).
 	self assertEmpty: result results

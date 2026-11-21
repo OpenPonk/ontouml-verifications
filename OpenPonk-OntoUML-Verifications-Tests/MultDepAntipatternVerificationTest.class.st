@@ -84,6 +84,52 @@ MultDepAntipatternVerificationTest >> testValidModel [
 ]
 
 { #category : 'tests' }
+MultDepAntipatternVerificationTest >> testValidModelForNonSortal [
+
+	| category firstRelator secondRelator firstMediation secondMediation model result |
+	category := self createClass: 'Category' withStereotype: OntoUMLCategory.
+	firstRelator := self createClass: 'FirstRelator' withStereotype: OntoUMLRelator.
+	secondRelator := self createClass: 'SecondRelator' withStereotype: OntoUMLRelator.
+	firstMediation := self createAssociationFrom: firstRelator to: category with: OntoUMLMediation new.
+	secondMediation := self createAssociationFrom: secondRelator to: category with: OntoUMLMediation new.
+	model := {
+		         category.
+		         firstRelator.
+		         secondRelator.
+		         firstMediation.
+		         secondMediation }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: category withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
+MultDepAntipatternVerificationTest >> testValidModelWithRelatorHierarchy [
+
+	| superRelator subRelator kind role generalization firstMediation secondMediation roleGeneralization model result |
+	superRelator := self createClass: 'SuperRelator' withStereotype: OntoUMLRelator.
+	subRelator := self createClass: 'SubRelator' withStereotype: OntoUMLRelator.
+	kind := self createClass: 'Kind' withStereotype: OntoUMLKind.
+	role := self createClass: 'Role' withStereotype: OntoUMLRole.
+	generalization := self createGeneralizationFor: superRelator withSpecific: subRelator.
+	roleGeneralization := self createGeneralizationFor: kind withSpecific: role.
+	firstMediation := self createAssociationFrom: superRelator to: role with: OntoUMLMediation new.
+	secondMediation := self createAssociationFrom: subRelator to: role with: OntoUMLMediation new.
+	model := {
+		         superRelator.
+		         subRelator.
+		         kind.
+		         role.
+		         generalization.
+		         roleGeneralization.
+		         firstMediation.
+		         secondMediation }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: role withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
 MultDepAntipatternVerificationTest >> testVerifiedClass [
 	self verifiedClassTest.
 ]

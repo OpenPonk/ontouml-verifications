@@ -45,10 +45,11 @@ FreeRoleAntipatternVerificationTest >> testFulfillsRelationalDependency [
 	self
 		assert: (testedClassInstance fulfillsRelationalDependency: mediation)
 		description: '1..1 mediation ends must fulfill relational dependency'.
-	targetEnd lowerValue value: (OPUMLLiteralUnlimitedNatural new value: '*').
+	sourceEnd lowerValue value: 2.
+	targetEnd lowerValue value: 3.
 	self
 		assert: (testedClassInstance fulfillsRelationalDependency: mediation)
-		description: '1..* mediation ends must fulfill relational dependency'.
+		description: '2..3 mediation ends must fulfill relational dependency'.
 	sourceEnd lowerValue value: 0.
 	targetEnd lowerValue value: 1.
 	self

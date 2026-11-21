@@ -76,6 +76,42 @@ UndefPhaseAntipatternVerificationTest >> testCanVerify [
 ]
 
 { #category : 'tests' }
+UndefPhaseAntipatternVerificationTest >> testCanVerifyRejectsEmptyGeneralizationSet [
+
+	self
+		deny: (self getTestedClass canVerify: OPUMLGeneralizationSet new)
+		description: 'Empty generalization set must not be verifiable by UndefPhase'
+]
+
+{ #category : 'tests' }
+UndefPhaseAntipatternVerificationTest >> testCanVerifyRejectsMixinGeneral [
+
+	| category phase generalization generalizationSet |
+	category := self createClass: 'Category' withStereotype: OntoUMLCategory.
+	phase := self createClass: 'Phase' withStereotype: OntoUMLPhase.
+	generalization := self createGeneralizationFor: category withSpecific: phase.
+	generalizationSet := OPUMLGeneralizationSet new.
+	generalizationSet generalizations: { generalization }.
+	self
+		deny: (self getTestedClass canVerify: generalizationSet)
+		description: 'Generalization set with MixinClass general must not be verifiable by UndefPhase'
+]
+
+{ #category : 'tests' }
+UndefPhaseAntipatternVerificationTest >> testCanVerifyRejectsNonPhaseSpecific [
+
+	| kind subkind generalization generalizationSet |
+	kind := self createClass: 'Kind' withStereotype: OntoUMLKind.
+	subkind := self createClass: 'SubKind' withStereotype: OntoUMLSubKind.
+	generalization := self createGeneralizationFor: kind withSpecific: subkind.
+	generalizationSet := OPUMLGeneralizationSet new.
+	generalizationSet generalizations: { generalization }.
+	self
+		deny: (self getTestedClass canVerify: generalizationSet)
+		description: 'Generalization set with non-Phase specific must not be verifiable by UndefPhase'
+]
+
+{ #category : 'tests' }
 UndefPhaseAntipatternVerificationTest >> testInvalidModel [
 
 	| kind phase generalization generalizationSet model result message |
@@ -102,7 +138,35 @@ UndefPhaseAntipatternVerificationTest >> testInvalidModel [
 		equals: 'https://ontouml.readthedocs.io/en/latest/anti-patterns/UndefPhase/index.html'
 ]
 
-{ #category : 'constants' }
+{ #category : 'tests' }
+UndefPhaseAntipatternVerificationTest >> testInvalidModelWithMultipleUncharacterizedPhases [
+
+	| kind firstPhase secondPhase firstGeneralization secondGeneralization generalizationSet model result |
+	kind := self createClass: 'Kind' withStereotype: OntoUMLKind.
+	firstPhase := self createClass: 'FirstPhase' withStereotype: OntoUMLPhase.
+	secondPhase := self createClass: 'SecondPhase' withStereotype: OntoUMLPhase.
+	firstGeneralization := self createGeneralizationFor: kind withSpecific: firstPhase.
+	secondGeneralization := self createGeneralizationFor: kind withSpecific: secondPhase.
+	generalizationSet := OPUMLGeneralizationSet new.
+	generalizationSet generalizations: {
+			firstGeneralization.
+			secondGeneralization }.
+	model := {
+		         kind.
+		         firstPhase.
+		         secondPhase.
+		         firstGeneralization.
+		         secondGeneralization.
+		         generalizationSet }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: generalizationSet withModel: model).
+	self assert: result results size equals: 2.
+	self assertCollection: (result results collect: #objectReference) hasSameElements: {
+			firstPhase.
+			secondPhase }
+]
+
+{ #category : 'tests' }
 UndefPhaseAntipatternVerificationTest >> testNew [
 	self newTest.
 ]
@@ -130,12 +194,38 @@ UndefPhaseAntipatternVerificationTest >> testValidModel [
 	self assertEmpty: result results
 ]
 
-{ #category : 'constants' }
+{ #category : 'tests' }
+UndefPhaseAntipatternVerificationTest >> testValidModelWithSingleUncharacterizedPhase [
+
+	| kind firstPhase secondPhase firstGeneralization secondGeneralization generalizationSet model result |
+	kind := self createClass: 'Kind' withStereotype: OntoUMLKind.
+	firstPhase := self createClass: 'FirstPhase' withStereotype: OntoUMLPhase.
+	firstPhase ownedAttributes: { OPUMLProperty new }.
+	secondPhase := self createClass: 'SecondPhase' withStereotype: OntoUMLPhase.
+	firstGeneralization := self createGeneralizationFor: kind withSpecific: firstPhase.
+	secondGeneralization := self createGeneralizationFor: kind withSpecific: secondPhase.
+	generalizationSet := OPUMLGeneralizationSet new.
+	generalizationSet generalizations: {
+			firstGeneralization.
+			secondGeneralization }.
+	model := {
+		         kind.
+		         firstPhase.
+		         secondPhase.
+		         firstGeneralization.
+		         secondGeneralization.
+		         generalizationSet }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: generalizationSet withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
 UndefPhaseAntipatternVerificationTest >> testVerifiedClass [
 	self verifiedClassTest.
 ]
 
-{ #category : 'constants' }
+{ #category : 'tests' }
 UndefPhaseAntipatternVerificationTest >> testVerifyObjectWithModel [
 	self testInvalidModel.
 	self testValidModel.

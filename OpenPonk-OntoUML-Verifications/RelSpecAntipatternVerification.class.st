@@ -25,14 +25,6 @@ RelSpecAntipatternVerification class >> verifiedClass [
 	^ OPUMLAssociation .
 ]
 
-{ #category : 'testing' }
-RelSpecAntipatternVerification >> contains: aOriginSet ancestorOrSelfOf: aTarget [
-	| ancestorSet |
-	(aOriginSet includes: aTarget) ifTrue: [ ^ true ].
-	ancestorSet := OntoUMLModelQuery getAncestorsFor: aTarget.
-	^ aOriginSet anySatisfy: [ :origin | (ancestorSet includes: origin) ].
-]
-
 { #category : 'verification' }
 RelSpecAntipatternVerification >> createWarningMessageFor: aVerifiedObject and: aAssociation [
 	^ VerificationMessageWarning 

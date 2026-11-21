@@ -139,6 +139,17 @@ RepRelAntipatternVerificationTest >> testValidModel [
 ]
 
 { #category : 'tests' }
+RepRelAntipatternVerificationTest >> testValidModelWithNoMediations [
+
+	| relator model result |
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	model := { relator }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: relator withModel: model).
+	self assertEmpty: result results
+]
+
+{ #category : 'tests' }
 RepRelAntipatternVerificationTest >> testVerifiedClass [
 	self verifiedClassTest.
 ]

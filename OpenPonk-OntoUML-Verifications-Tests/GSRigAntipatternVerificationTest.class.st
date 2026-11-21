@@ -101,6 +101,35 @@ GSRigAntipatternVerificationTest >> testInvalidModel [
 ]
 
 { #category : 'tests' }
+GSRigAntipatternVerificationTest >> testInvalidModelWithUnnamedGeneralizationSet [
+
+	| kind subkind role firstGeneralization secondGeneralization generalizationSet model result |
+	kind := self createClass: 'Kind' withStereotype: OntoUMLKind.
+	subkind := self createClass: 'SubKind' withStereotype: OntoUMLSubKind.
+	role := self createClass: 'Role' withStereotype: OntoUMLRole.
+	firstGeneralization := self createGeneralizationFor: kind withSpecific: subkind.
+	secondGeneralization := self createGeneralizationFor: kind withSpecific: role.
+	generalizationSet := OPUMLGeneralizationSet new.
+	generalizationSet generalizations: {
+			firstGeneralization.
+			secondGeneralization }.
+	model := {
+		         kind.
+		         subkind.
+		         role.
+		         firstGeneralization.
+		         secondGeneralization.
+		         generalizationSet }.
+	result := VerificationResults new.
+	result addResults: (self getTestedClass verify: generalizationSet withModel: model).
+	self assert: result results size equals: 2.
+	result results do: [ :message |
+			self
+				assert: message messageText
+				equals: 'Generalization set unnamed contains rigid subtype that has both rigid and anti-rigid subtype.' ]
+]
+
+{ #category : 'tests' }
 GSRigAntipatternVerificationTest >> testIsSupertypeRigid [
 
 	| role subkindA subkindB kind genSet |

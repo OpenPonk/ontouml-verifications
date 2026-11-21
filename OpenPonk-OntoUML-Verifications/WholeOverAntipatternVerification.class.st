@@ -54,17 +54,6 @@ WholeOverAntipatternVerification >> checkForOverlap: aPartEnds inModel: aModel [
 ]
 
 { #category : 'verification' }
-WholeOverAntipatternVerification >> checkOverlapForMixins: aMixinCollection from: aModel [
-	| children accumulator |
-	accumulator := Set new.
-	aMixinCollection do: [ :mixin | 
-		children := (OntoUMLModelQuery getDescendantsFor: mixin from: aModel) 
-			select: [ :entity | OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'Sortal' ].
-		children do: [ :child | (accumulator includes: child) ifTrue: [ ^ true. ] ifFalse: [ accumulator add: child. ]. ]. ].	
-	^ false.
-]
-
-{ #category : 'verification' }
 WholeOverAntipatternVerification >> checkUpperMultiplicityFor: aPartEnds [
 	^ (aPartEnds collect: [ :end | end upper = '*' ifTrue: [ Float infinity ] ifFalse: [ end upper ]]) sumNumbers >= 2.
 ]
@@ -79,17 +68,16 @@ WholeOverAntipatternVerification >> getPartEndsFor: aWhole from: aModel [
 
 { #category : 'verification' }
 WholeOverAntipatternVerification >> verifyObject: aVerifiedWhole withModel: aVerifiedModel [
-	| partEnds mixins |
-	partEnds :=  self getPartEndsFor: aVerifiedWhole from: aVerifiedModel.
-	mixins := partEnds select: [ :entity | OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'MixinClass'. ].
-	((self checkUpperMultiplicityFor: partEnds) and: 
-		((self checkForOverlap: partEnds inModel: aVerifiedModel) or: (self checkOverlapForMixins: mixins from: aVerifiedModel))) ifFalse: [ ^ {}. ].
-	"else"
-	^ { VerificationMessageWarning 
-			createFor: aVerifiedWhole 
-			withVerification: self 
-			withText: 'Whole ' ,
-				aVerifiedWhole name,
-				' has multiple parts with possible overlap.'
-			documentationReference: OntoUMLDotOrgReferences getDefinitionReferenceForWholeOver. }
+
+	| partEnds |
+	partEnds := self getPartEndsFor: aVerifiedWhole from: aVerifiedModel.
+	((self checkUpperMultiplicityFor: partEnds) and: [ self checkForOverlap: partEnds inModel: aVerifiedModel ]) ifFalse: [ ^ {  } ].
+	^ { (VerificationMessageWarning
+		   createFor: aVerifiedWhole
+		   withVerification: self
+		   withText: (String streamContents: [ :stream |
+					    stream << 'Whole '.
+					    stream << aVerifiedWhole name.
+					    stream << ' has multiple parts with possible overlap.' ])
+		   documentationReference: OntoUMLDotOrgReferences getDefinitionReferenceForWholeOver) }
 ]
