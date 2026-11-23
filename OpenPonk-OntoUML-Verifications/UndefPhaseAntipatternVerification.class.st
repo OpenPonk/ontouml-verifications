@@ -8,8 +8,8 @@ Documentation for UndefPhase anti-pattern can be found on ontouml.org. Direct li
 Class {
 	#name : 'UndefPhaseAntipatternVerification',
 	#superclass : 'Verification',
-	#traits : 'TCodeInjectionChecker + TClassUpdater + TAncestorGartherer',
-	#classTraits : 'TCodeInjectionChecker classTrait + TClassUpdater classTrait + TAncestorGartherer classTrait',
+	#traits : 'TAncestorGartherer',
+	#classTraits : 'TAncestorGartherer classTrait',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Classes',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Classes'

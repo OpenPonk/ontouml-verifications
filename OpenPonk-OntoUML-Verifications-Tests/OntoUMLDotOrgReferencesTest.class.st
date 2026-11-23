@@ -10,14 +10,6 @@ Class {
 }
 
 { #category : 'tests' }
-OntoUMLDotOrgReferencesTest >> getExpectedUpdatedMessageCode [
-	^ 'getDefinitionReferenceForMock
-	"I return documentation reference for: Mock"
-
-	^ ''https://ontouml.readthedocs.io/en/latest/mock/index.html'' .'.
-]
-
-{ #category : 'tests' }
 OntoUMLDotOrgReferencesTest >> testGetDefinitionReferenceFor [
 
 	| kind class domainFormal |
@@ -63,12 +55,4 @@ OntoUMLDotOrgReferencesTest >> testGetDefinitionReferenceForStereotype [
 							 stream << methodName asString.
 							 stream << ' did not return an url, but returned this instead: '.
 							 stream << url asString ]) ]
-]
-
-{ #category : 'tests' }
-OntoUMLDotOrgReferencesTest >> testGetDefinitionReferenceForStereotypeCode [
-	| mockAssociation updatedCode |
-	mockAssociation := 'Mock' -> 'https://ontouml.readthedocs.io/en/latest/mock/index.html'.
-	updatedCode := OntoUMLDotOrgReferences getDefinitionReferenceForStereotypeCode: mockAssociation.
-	self assert: updatedCode equals: self getExpectedUpdatedMessageCode.
 ]

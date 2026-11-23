@@ -8,8 +8,6 @@ Documentation for MixRig anti-pattern can be found on ontouml.org. Direct link i
 Class {
 	#name : 'MixRigAntipatternVerification',
 	#superclass : 'StereotypeVerification',
-	#traits : 'TCodeInjectionChecker + TClassUpdater',
-	#classTraits : 'TCodeInjectionChecker classTrait + TClassUpdater classTrait',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Classes',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Classes'
@@ -30,26 +28,6 @@ MixRigAntipatternVerification class >> getRigidTypes [
 	^ {  OntoUMLKind. OntoUMLSubKind. OntoUMLCollective. OntoUMLQuantity. OntoUMLRelator. OntoUMLMode. OntoUMLQuality. OntoUMLCategory. }.
 ]
 
-{ #category : 'updating' }
-MixRigAntipatternVerification class >> getUpdatedMessageCode: aVerificationUpdater [
-	| getRigidTypesCode |
-	getRigidTypesCode := 'getRigidTypes
-	"I return collections containing all rigid types."
-
-	^ { '.
-	(aVerificationUpdater classSpecifications select: [ :class | class rigidity = 'rigid' ])
-		do: [ :classSpecification | self checkStringForCodeInjection: classSpecification name.
-			getRigidTypesCode := getRigidTypesCode , ' OntoUML',
-				classSpecification name , '.' ].
-	getRigidTypesCode := getRigidTypesCode , ' }.'.
-	^ getRigidTypesCode.
-]
-
-{ #category : 'updating' }
-MixRigAntipatternVerification class >> updateFrom: aVerificationUpdater [
-	self updateMessage: (self getUpdatedMessageCode: aVerificationUpdater) withClassification: 'constants'.
-]
-
 { #category : 'constants' }
 MixRigAntipatternVerification class >> verifiedClass [
 	^ OPUMLClass.
@@ -61,13 +39,14 @@ MixRigAntipatternVerification class >> verifiedStereotypes [
 ]
 
 { #category : 'verification' }
-MixRigAntipatternVerification >> getDescendansOfMixin: aMixin withModel: aModel into: aCollection [
+MixRigAntipatternVerification >> getDescendantsOfMixin: aMixin withModel: aModel into: aCollection [
+
 	| subtypes mixins |
 	subtypes := (OntoUMLModelQuery getChildrenOf: aMixin from: aModel) asSet.
-	mixins := subtypes select: [ :subtype | (OntoUMLModelQuery getStereotypeClass: subtype) = OntoUMLMixin. ].
+	mixins := subtypes select: [ :subtype | (OntoUMLModelQuery getStereotypeClass: subtype) = OntoUMLMixin ].
 	mixins := mixins reject: [ :mixin | aCollection includes: mixin ].
 	aCollection addAll: subtypes.
-	mixins do: [ :mixin | self getDescendansOfMixin: mixin withModel: aModel into: aCollection ].
+	mixins do: [ :mixin | self getDescendantsOfMixin: mixin withModel: aModel into: aCollection ]
 ]
 
 { #category : 'verification' }
@@ -76,7 +55,7 @@ MixRigAntipatternVerification >> verifyObject: aVerifiedObject withModel: aVerif
 	subtypes := OntoUMLModelQuery getChildrenOf: aVerifiedObject from: aVerifiedModel.
 	(subtypes select: [ :subtype |
 		 (OntoUMLModelQuery getStereotypeClass: subtype) = OntoUMLMixin. ]) do:
-		[ :mixin | self getDescendansOfMixin: mixin withModel: aVerifiedModel into: subtypes ].
+		[ :mixin | self getDescendantsOfMixin: mixin withModel: aVerifiedModel into: subtypes ].
 	hasRigidSubtypes := subtypes anySatisfy: [ :element |
 		self class getRigidTypes includes: (OntoUMLModelQuery getStereotypeClass: element) ].
 	hasAntiRigidSubtypes := subtypes anySatisfy: [ :element |

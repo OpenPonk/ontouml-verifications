@@ -8,8 +8,6 @@ Documentation for RelSpecs anti-pattern can be found on ontouml.org. Direct link
 Class {
 	#name : 'RelSpecAntipatternVerification',
 	#superclass : 'Verification',
-	#traits : 'TCodeInjectionChecker + TClassUpdater',
-	#classTraits : 'TCodeInjectionChecker classTrait + TClassUpdater classTrait',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Classes',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Classes'

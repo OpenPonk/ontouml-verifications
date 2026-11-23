@@ -4,8 +4,8 @@ Provides utility methods to resolve and fetch reference URLs and definitions for
 Class {
 	#name : 'OntoUMLDotOrgReferences',
 	#superclass : 'Object',
-	#traits : 'TCodeInjectionChecker + TClassUpdater + TProfileGatherer',
-	#classTraits : 'TCodeInjectionChecker classTrait + TClassUpdater classTrait + TProfileGatherer classTrait',
+	#traits : 'TProfileGatherer',
+	#classTraits : 'TProfileGatherer classTrait',
 	#category : 'OpenPonk-OntoUML-Verifications-DocumentationReferences',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'DocumentationReferences'
@@ -341,20 +341,6 @@ OntoUMLDotOrgReferences class >> getDefinitionReferenceForRolemixin [
 	^ 'https://ontouml.readthedocs.io/en/latest/classes/nonsortals/rolemixin/index.html' .
 ]
 
-{ #category : 'updating' }
-OntoUMLDotOrgReferences class >> getDefinitionReferenceForStereotypeCode: aReferenceAssociation [
-
-	| methodCode |
-	self checkStringForCodeInjection: aReferenceAssociation key.
-	methodCode := 'getDefinitionReferenceFor' , aReferenceAssociation key
-	              , '
-	"I return documentation reference for: ' , aReferenceAssociation key
-	              , '"
-
-	^ ''' , aReferenceAssociation value , ''' .'.
-	^ methodCode
-]
-
 { #category : 'constants - relationship' }
 OntoUMLDotOrgReferences class >> getDefinitionReferenceForStructuration [
 	^ 'https://ontouml.readthedocs.io/en/latest/relationships/structuration/index.html'
@@ -405,11 +391,4 @@ OntoUMLDotOrgReferences class >> getDefinitionReferenceForWholeOver [
 	"I return documentation reference for: WholeOver"
 
 	^ 'https://ontouml.readthedocs.io/en/latest/anti-patterns/WholeOver/index.html' .
-]
-
-{ #category : 'updating' }
-OntoUMLDotOrgReferences class >> updateFrom: aVerificationUpdater [
-	aVerificationUpdater classDocumentationReferences do: [ :reference | self updateMessage: (self getDefinitionReferenceForStereotypeCode: reference ) withClassification: 'constants - class'. ].
-	aVerificationUpdater relationshipDocumentationReferences do: [ :reference | self updateMessage: (self getDefinitionReferenceForStereotypeCode:  reference ) withClassification: 'constants - relationship'. ].
-	aVerificationUpdater antipatternDocumentationReferences do: [ :reference | self updateMessage: (self getDefinitionReferenceForStereotypeCode:  reference ) withClassification: 'constants - antipattern'. ].
 ]

@@ -4,8 +4,6 @@ Verification rule checking the structural validity of relationship endpoints (so
 Class {
 	#name : 'RelationEndVerification',
 	#superclass : 'Verification',
-	#traits : 'TCodeInjectionChecker + TClassUpdater',
-	#classTraits : 'TCodeInjectionChecker classTrait + TClassUpdater classTrait',
 	#category : 'OpenPonk-OntoUML-Verifications-Verification-Classes',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Verification-Classes'

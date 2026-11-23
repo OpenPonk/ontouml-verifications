@@ -21,18 +21,6 @@ Verification class >> canVerify: aVerifiedObject [
 	^ aVerifiedObject class = self verifiedClass.
 ]
 
-{ #category : 'updating' }
-Verification class >> expandAllowedClassStereotypesIn: aCollection from: aUpdater [
-	 aCollection isString ifTrue: [ ^ self expandClassStereotype: aCollection from: aUpdater. ]
-			ifFalse: [ ^ (aCollection collect: [ :item | self expandClassStereotype: item from: aUpdater ]) flattened asSet. ].
-]
-
-{ #category : 'updating' }
-Verification class >> expandClassStereotype: aString from: aUpdater [
-	(aString = '*' or: aString = 'Functional complex') ifTrue: [ ^ aUpdater classSpecifications collect: [ :spec | spec name ] ]
-		ifFalse: [ ^ { aString. }. ]. 
-]
-
 { #category : 'testing' }
 Verification class >> isAbstract [
 
@@ -54,11 +42,6 @@ Verification class >> isEnabled: aBoolean [
 { #category : 'instance creation' }
 Verification class >> new [
 	^ self shouldNotImplement.
-]
-
-{ #category : 'updating' }
-Verification class >> updateFrom: aVerificationUpdater [
-
 ]
 
 { #category : 'constants' }

@@ -87,36 +87,6 @@ VerificationTest >> testCanVerify [
 ]
 
 { #category : 'tests' }
-VerificationTest >> testExpandAllowedClassStereotypesInFrom [
-
-	| updater |
-	updater := OntoUMLVerificationUpdater new.
-	updater classSpecifications: {
-			(MockOntoUMLClassStereotypeYaml new name: 'Kind').
-			(MockOntoUMLClassStereotypeYaml new name: 'Mode') }.
-	self assertCollection: (Verification expandAllowedClassStereotypesIn: 'Role' from: updater) hasSameElements: #( 'Role' ).
-	self assertCollection: (Verification expandAllowedClassStereotypesIn: '*' from: updater) hasSameElements: #( 'Kind' 'Mode' ).
-	self
-		assertCollection: (Verification expandAllowedClassStereotypesIn: #( 'Kind' '*' 'Role' ) from: updater)
-		hasSameElements: #( 'Kind' 'Mode' 'Role' )
-]
-
-{ #category : 'tests' }
-VerificationTest >> testExpandClassStereotypeFrom [
-
-	| updater |
-	updater := OntoUMLVerificationUpdater new.
-	updater classSpecifications: {
-			(MockOntoUMLClassStereotypeYaml new name: 'Kind').
-			(MockOntoUMLClassStereotypeYaml new name: 'SubKind') }.
-	self assertCollection: (Verification expandClassStereotype: '*' from: updater) hasSameElements: #( 'Kind' 'SubKind' ).
-	self
-		assertCollection: (Verification expandClassStereotype: 'Functional complex' from: updater)
-		hasSameElements: #( 'Kind' 'SubKind' ).
-	self assertCollection: (Verification expandClassStereotype: 'Role' from: updater) hasSameElements: #( 'Role' )
-]
-
-{ #category : 'tests' }
 VerificationTest >> testIsAbstract [
 
 	self assert: Verification isAbstract description: 'Verification base class must be abstract'.

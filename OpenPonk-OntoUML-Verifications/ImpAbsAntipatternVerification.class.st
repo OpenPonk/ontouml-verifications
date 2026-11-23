@@ -8,8 +8,6 @@ Documentation for ImpAbs anti-pattern can be found on ontouml.org. Direct link i
 Class {
 	#name : 'ImpAbsAntipatternVerification',
 	#superclass : 'Verification',
-	#traits : 'TCodeInjectionChecker + TClassUpdater',
-	#classTraits : 'TCodeInjectionChecker classTrait + TClassUpdater classTrait',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Classes',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Classes'

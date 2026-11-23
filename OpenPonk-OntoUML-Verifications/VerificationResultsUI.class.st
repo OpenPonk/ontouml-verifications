@@ -24,17 +24,13 @@ VerificationResultsUI class >> createUIFor: aVerificationResults withControllers
 ]
 
 { #category : 'accessing' }
-VerificationResultsUI >> changeElementColor: aElement toColor: aColor [
+VerificationResultsUI >> changeElementColor: anElement toColor: aColor [
 
-	| diagramElementArray |
-	diagramElementArray := (self controller controllers select: [
-		                        :aController | aController model = aElement ])
-		                       asArray.
-	diagramElementArray ifNotEmpty: [
-		| diagramElement |
-		diagramElement := diagramElementArray first diagramElement.
-		(diagramElement respondsTo: #strokeColor:) ifTrue: [
-			diagramElement strokeColor: aColor ] ]
+	self controller controllers detect: [ :aController | aController model = anElement ] ifFound: [ :aController |
+			| diagramElement |
+			diagramElement := aController diagramElement.
+			(diagramElement exists and: [ diagramElement class canUnderstand: #strokeColor: ]) ifTrue: [
+				diagramElement strokeColor: aColor ] ]
 ]
 
 { #category : 'accessing' }
@@ -48,33 +44,41 @@ VerificationResultsUI >> controller: aController [
 ]
 
 { #category : 'accessing' }
-VerificationResultsUI >> getElementColor: aElement [
+VerificationResultsUI >> getElementColor: anElement [
 
-	self controller controllers
-		select: [ :aController | aController model = aElement ]
-		thenDo: [ :aController | ^ aController diagramElement strokeColor ]
+	^ self controller controllers
+		  detect: [ :aController | aController model = anElement ]
+		  ifFound: [ :aController |
+				  | diagramElement |
+				  diagramElement := aController diagramElement.
+				  (diagramElement exists and: [ diagramElement class canUnderstand: #strokeColor ]) ifTrue: [ diagramElement strokeColor ] ]
+		  ifNone: [ nil ]
 ]
 
 { #category : 'accessing' }
-VerificationResultsUI >> highlightElement: aElement [
+VerificationResultsUI >> highlightElement: anElement [
 
-	(highlighted includes: aElement) ifTrue: [ ^ self ].
-	highlighted associations do: [ :highEl |
-		self changeElementColor: highEl key toColor: highEl value ].
+	| originalColor |
+	(highlighted includesKey: anElement) ifTrue: [ ^ self ].
+	highlighted keysAndValuesDo: [ :element :color | self changeElementColor: element toColor: color ].
 	highlighted := Dictionary new.
-	highlighted add: aElement -> (self getElementColor: aElement).
-	highlighted keysDo: [ :highEl |
-		self changeElementColor: highEl toColor: Color green ]
+	originalColor := self getElementColor: anElement.
+	originalColor ifNil: [ ^ self ].
+	highlighted at: anElement put: originalColor.
+	self changeElementColor: anElement toColor: Color green
 ]
 
 { #category : 'accessing' }
 VerificationResultsUI >> highlighted [
-	^ highlighted ifNil: [ highlighted := Dictionary new. ]
+
+	^ highlighted
 ]
 
 { #category : 'initialization' }
 VerificationResultsUI >> initialize [
-	highlighted := Dictionary new.
+
+	super initialize.
+	highlighted := Dictionary new
 ]
 
 { #category : 'gt-inspector-extension' }
