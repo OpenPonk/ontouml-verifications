@@ -39,6 +39,18 @@ Verification class >> isAbstract [
 	^ self = Verification
 ]
 
+{ #category : 'settings' }
+Verification class >> isEnabled [
+
+	^ VerificationFrameworkSettings getInstance getSettingFor: self
+]
+
+{ #category : 'settings' }
+Verification class >> isEnabled: aBoolean [
+
+	VerificationFrameworkSettings getInstance setSettingFor: self withValue: aBoolean
+]
+
 { #category : 'instance creation' }
 Verification class >> new [
 	^ self shouldNotImplement.
