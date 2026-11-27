@@ -1,1 +1,20 @@
-SmalltalkCISpec {	#loading : [		SCIMetacelloLoadSpec {			#platforms : [				#pharo			],			#baseline : 'OpenPonkOntoUMLVerifications'		}	],	#testing : {		#packages : [			'OpenPonk-OntoUML-Verification*'		],		#coverage : {			#packages : [				'OpenPonk-OntoUML-Verifications'			]		}	}}
+SmalltalkCISpec {
+	#loading : [
+		SCIMetacelloLoadSpec {
+			#platforms : [
+				#pharo
+			],
+			#baseline : 'OpenPonkOntoUMLVerifications'
+		}
+	],
+	#testing : {
+		#packages : [
+			'OpenPonk-OntoUML-Verification*'
+		],
+		#coverage : {
+			#packages : [
+				'OpenPonk-OntoUML-Verifications'
+			]
+		}
+	}
+}
