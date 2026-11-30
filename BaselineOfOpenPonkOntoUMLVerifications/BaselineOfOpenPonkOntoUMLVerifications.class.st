@@ -19,12 +19,18 @@ BaselineOfOpenPonkOntoUMLVerifications >> baseline: spec [
 						repository: 'github://OpenPonk/ontouml-modelquery';
 						loads: 'plugin' ].
 			spec project: 'OpenPonkOntoUMLModelQuery' copyFrom: 'OpenPonkOntoUMLModelQuery-Plugin' with: [ spec loads: 'default' ].
+			spec baseline: 'OpenPonkValidation-Plugin' with: [
+					spec
+						className: 'BaselineOfOpenPonkValidation';
+						repository: 'github://OpenPonk/validation:main';
+						loads: 'plugin' ].
+			spec project: 'OpenPonkValidation' copyFrom: 'OpenPonkValidation-Plugin' with: [ spec loads: 'default' ].
 			spec package: 'OpenPonk-OntoUML-Verifications'.
 			spec package: 'OpenPonk-OntoUML-Verifications-Tests' with: [ spec requires: #( 'OpenPonk-OntoUML-Verifications' ) ].
-			spec
-				group: 'plugin'
-				with: #( 'OpenPonkOntoUMLModelQuery-Plugin' 'OpenPonk-OntoUML-Verifications' 'OpenPonk-OntoUML-Verifications-Tests' ).
+			spec group: 'plugin' with: #( 'OpenPonkOntoUMLModelQuery-Plugin' 'OpenPonkValidation-Plugin' 'OpenPonk-OntoUML-Verifications'
+				   'OpenPonk-OntoUML-Verifications-Tests' ).
 			spec
 				group: 'default'
-				with: #( OpenPonkOntoUMLModelQuery 'OpenPonk-OntoUML-Verifications' 'OpenPonk-OntoUML-Verifications-Tests' ) ]
+				with:
+				#( 'OpenPonkOntoUMLModelQuery' 'OpenPonkValidation' 'OpenPonk-OntoUML-Verifications' 'OpenPonk-OntoUML-Verifications-Tests' ) ]
 ]

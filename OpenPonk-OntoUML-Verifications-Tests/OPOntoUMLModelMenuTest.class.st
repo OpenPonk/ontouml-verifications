@@ -67,6 +67,9 @@ OPOntoUMLModelMenuTest >> setUp [
 
 { #category : 'running' }
 OPOntoUMLModelMenuTest >> tearDown [
+
+	OPValidationRegistry default closeAll.
+	OPValidationRegistry resetDefault.
 	toolbarPresenter := nil.
 	mockWorkbench := nil.
 	projectController := nil.
@@ -76,42 +79,56 @@ OPOntoUMLModelMenuTest >> tearDown [
 { #category : 'tests' }
 OPOntoUMLModelMenuTest >> testExecuteDetectAntiPatternsCommand [
 
-	| testEditor windowsBefore toolContext command elementController newWindows |
+	| testEditor windowsBefore toolContext verifyCommand detectCommand elementController verifyGui detectGui |
 	testEditor := self openEditorWithOntoUmlRoleClass.
 	elementController := testEditor diagramController controllers anyOne.
-	elementController diagramElement strokeColor: Color red.
 	windowsBefore := (self currentWorld submorphs select: [ :eachMorph | eachMorph isSystemWindow ]) asIdentitySet.
 	[
 		toolContext := CmdSimpleToolContext for: testEditor.
-		command := OPOntoUMLDetectAntiPatternsCommand new.
-		command readParametersFromContext: toolContext.
-		command prepareFullExecutionInContext: toolContext.
-		command execute.
-		self assert: elementController diagramElement strokeColor equals: Color black.
-		newWindows := self currentWorld submorphs select: [ :eachMorph |
-			              eachMorph isSystemWindow and: [ (windowsBefore includes: eachMorph) not ] ].
-		self denyEmpty: newWindows ] ensure: [ self closeWindowsOpenedAfter: windowsBefore ]
+		verifyCommand := OPOntoUMLVerifyModelCommand new.
+		verifyCommand readParametersFromContext: toolContext.
+		verifyCommand prepareFullExecutionInContext: toolContext.
+		verifyGui := verifyCommand execute.
+		self assert: elementController roassalShape borderColor equals: Color red.
+		detectCommand := OPOntoUMLDetectAntiPatternsCommand new.
+		detectCommand readParametersFromContext: toolContext.
+		detectCommand prepareFullExecutionInContext: toolContext.
+		detectGui := detectCommand execute.
+		self assert: detectGui identicalTo: verifyGui.
+		self assert: elementController roassalShape borderColor equals: Color black.
+		self assert: elementController diagramElement strokeColor equals: Color black ] ensure: [
+			OPValidationRegistry default closeAll.
+			self closeWindowsOpenedAfter: windowsBefore ]
 ]
 
 { #category : 'tests' }
 OPOntoUMLModelMenuTest >> testExecuteRemoveHighlightsCommand [
 
-	| testEditor toolContext command elementController |
+	| testEditor windowsBefore toolContext verifyCommand removeCommand elementController |
 	testEditor := self openEditorWithOntoUmlRoleClass.
 	elementController := testEditor diagramController controllers anyOne.
-	elementController diagramElement strokeColor: Color red.
-	toolContext := CmdSimpleToolContext for: testEditor.
-	command := OPOntoUMLRemoveHighlightsCommand new.
-	command readParametersFromContext: toolContext.
-	command prepareFullExecutionInContext: toolContext.
-	command execute.
-	self assert: elementController diagramElement strokeColor equals: Color black
+	windowsBefore := (self currentWorld submorphs select: [ :eachMorph | eachMorph isSystemWindow ]) asIdentitySet.
+	[
+		toolContext := CmdSimpleToolContext for: testEditor.
+		verifyCommand := OPOntoUMLVerifyModelCommand new.
+		verifyCommand readParametersFromContext: toolContext.
+		verifyCommand prepareFullExecutionInContext: toolContext.
+		verifyCommand execute.
+		self assert: elementController roassalShape borderColor equals: Color red.
+		removeCommand := OPOntoUMLRemoveHighlightsCommand new.
+		removeCommand readParametersFromContext: toolContext.
+		removeCommand prepareFullExecutionInContext: toolContext.
+		removeCommand execute.
+		self assert: elementController roassalShape borderColor equals: Color black.
+		self assert: elementController diagramElement strokeColor equals: Color black ] ensure: [
+			OPValidationRegistry default closeAll.
+			self closeWindowsOpenedAfter: windowsBefore ]
 ]
 
 { #category : 'tests' }
 OPOntoUMLModelMenuTest >> testExecuteVerifyModelCommand [
 
-	| testEditor windowsBefore toolContext command elementController |
+	| testEditor windowsBefore toolContext command elementController validationGui |
 	testEditor := self openEditorWithOntoUmlRoleClass.
 	elementController := testEditor diagramController controllers anyOne.
 	windowsBefore := (self currentWorld submorphs select: [ :eachMorph | eachMorph isSystemWindow ]) asIdentitySet.
@@ -120,9 +137,12 @@ OPOntoUMLModelMenuTest >> testExecuteVerifyModelCommand [
 		command := OPOntoUMLVerifyModelCommand new.
 		command readParametersFromContext: toolContext.
 		command prepareFullExecutionInContext: toolContext.
-		command execute.
-		self assert: elementController diagramElement strokeColor equals: Color red ] ensure: [
-		self closeWindowsOpenedAfter: windowsBefore ]
+		validationGui := command execute.
+		self assert: validationGui class identicalTo: OPValidationResultsGUI.
+		self assert: elementController roassalShape borderColor equals: Color red.
+		self assert: elementController diagramElement strokeColor equals: Color black ] ensure: [
+			OPValidationRegistry default closeAll.
+			self closeWindowsOpenedAfter: windowsBefore ]
 ]
 
 { #category : 'tests' }

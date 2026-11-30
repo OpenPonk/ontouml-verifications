@@ -3,7 +3,7 @@ A model command that runs formal verification and constraint checks on the activ
 "
 Class {
 	#name : 'OPOntoUMLVerifyModelCommand',
-	#superclass : 'OPOntoUMLVerificationCommand',
+	#superclass : 'OPOntoUMLValidateModelCommand',
 	#category : 'OpenPonk-OntoUML-Verifications-Commands',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Commands'
@@ -24,10 +24,8 @@ OPOntoUMLVerifyModelCommand >> defaultMenuItemName [
 	^ 'Verify model'
 ]
 
-{ #category : 'execution' }
-OPOntoUMLVerifyModelCommand >> execute [
-	"Verifies the active model and highlights results in the diagram."
-	VerificationUI
-		updateVerifiedElements: (VerificationController new verify: self model)
-		using: self diagramController
+{ #category : 'accessing' }
+OPOntoUMLVerifyModelCommand >> validator [
+
+	^ OPOntoUMLValidator forVerifications
 ]

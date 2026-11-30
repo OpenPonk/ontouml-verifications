@@ -3,7 +3,7 @@ A model command that scans the active OntoUML model for structural and semantic 
 "
 Class {
 	#name : 'OPOntoUMLDetectAntiPatternsCommand',
-	#superclass : 'OPOntoUMLVerificationCommand',
+	#superclass : 'OPOntoUMLValidateModelCommand',
 	#category : 'OpenPonk-OntoUML-Verifications-Commands',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Commands'
@@ -24,10 +24,8 @@ OPOntoUMLDetectAntiPatternsCommand >> defaultMenuItemName [
 	^ 'Detect anti-patterns'
 ]
 
-{ #category : 'execution' }
-OPOntoUMLDetectAntiPatternsCommand >> execute [
-	"Detects anti-patterns in the active model and highlights results in the diagram."
-	VerificationUI
-		updateVerifiedElements: (VerificationController new detectAntiPatternsIn: self model)
-		using: self diagramController
+{ #category : 'accessing' }
+OPOntoUMLDetectAntiPatternsCommand >> validator [
+
+	^ OPOntoUMLValidator forAntipatterns
 ]
