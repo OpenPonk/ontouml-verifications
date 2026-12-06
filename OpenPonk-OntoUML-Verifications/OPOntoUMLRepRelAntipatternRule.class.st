@@ -7,9 +7,7 @@ Documentation for RepRel anti-pattern can be found on ontouml.org. Direct link i
 "
 Class {
 	#name : 'OPOntoUMLRepRelAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
-	#traits : 'OPTOntoUMLAncestorGatherer',
-	#classTraits : 'OPTOntoUMLAncestorGatherer classTrait',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -18,12 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLRepRelAntipatternRule class >> abbreviation [
 	^ 'RepRel'.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLRepRelAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -57,22 +49,19 @@ OPOntoUMLRepRelAntipatternRule >> getMediationsFor: aVerifiedObjects fromModel: 
 { #category : 'verification' }
 OPOntoUMLRepRelAntipatternRule >> getUpperBoundMultiplicityOf: aMediation for: aVerifiedObjects [
 
-	| multiplicity upperBound |
-	multiplicity := (aMediation memberEnds select: [ :mediationProperty | aVerifiedObjects includes: mediationProperty type ]) first.
-	upperBound := multiplicity upper.
-	upperBound = '*' ifTrue: [ upperBound := Float infinity ].
-	upperBound isNumber ifFalse: [ upperBound := 0 ].
-	^ upperBound
+	| multiplicity |
+	multiplicity := aMediation memberEnds detect: [ :mediationProperty | aVerifiedObjects includes: mediationProperty type ].
+	^ self numericUpperBoundOf: multiplicity
 ]
 
 { #category : 'validating' }
 OPOntoUMLRepRelAntipatternRule >> validateObject: aVerifiedObject inModel: aVerifiedModel [
- 	| mediations verifiedObjectAndAncestors |
-	verifiedObjectAndAncestors := self class getAncestorsFor: aVerifiedObject. 
-	verifiedObjectAndAncestors add: aVerifiedObject.
-	mediations := self getMediationsFor: verifiedObjectAndAncestors fromModel: aVerifiedModel. 
-	mediations ifEmpty: [ ^ {} ].
-	(mediations allSatisfy: [ :mediation | (self getUpperBoundMultiplicityOf: mediation for: verifiedObjectAndAncestors ) > 1]) ifTrue: [ ^ self createWarningMessageFor: aVerifiedObject ].
-	^ {}.
-	
+
+	| mediations verifiedObjectAndAncestors |
+	verifiedObjectAndAncestors := self ancestorsAndSelfOf: aVerifiedObject.
+	mediations := self getMediationsFor: verifiedObjectAndAncestors fromModel: aVerifiedModel.
+	mediations ifEmpty: [ ^ {  } ].
+	(mediations allSatisfy: [ :mediation | (self getUpperBoundMultiplicityOf: mediation for: verifiedObjectAndAncestors) > 1 ])
+		ifTrue: [ ^ self createWarningMessageFor: aVerifiedObject ].
+	^ {  }
 ]

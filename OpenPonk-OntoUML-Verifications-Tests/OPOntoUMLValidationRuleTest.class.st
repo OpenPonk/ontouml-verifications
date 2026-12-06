@@ -81,6 +81,17 @@ OPOntoUMLValidationRuleTest >> testAntipatternAbbreviations [
 ]
 
 { #category : 'tests' }
+OPOntoUMLValidationRuleTest >> testAntipatternBaseRuleDefaults [
+
+	self assert: OPOntoUMLAntipatternRule ruleCategory equals: #antipattern.
+	self assert: OPOntoUMLStereotypeAntipatternRule ruleCategory equals: #antipattern.
+	self assert: OPOntoUMLAntipatternRule abbreviation equals: 'OPOntoUMLAntipatternRule'.
+	self assert: OPOntoUMLStereotypeAntipatternRule abbreviation equals: 'OPOntoUMLStereotypeAntipatternRule'.
+	self assert: OPOntoUMLAntipatternRule documentationUrl equals: ''.
+	self assert: OPOntoUMLStereotypeAntipatternRule documentationUrl equals: ''
+]
+
+{ #category : 'tests' }
 OPOntoUMLValidationRuleTest >> testCanVerify [
 
 	self
@@ -111,10 +122,143 @@ OPOntoUMLValidationRuleTest >> testIsAbstract [
 
 	self assert: OPOntoUMLValidationRule isAbstract description: 'Verification base class must be abstract'.
 	self assert: OPOntoUMLStereotypeValidationRule isAbstract description: 'StereotypeVerification base class must be abstract'.
+	self assert: OPOntoUMLAntipatternRule isAbstract description: 'Antipattern base class must be abstract'.
+	self assert: OPOntoUMLStereotypeAntipatternRule isAbstract description: 'StereotypeAntipattern base class must be abstract'.
 	self assert: OPOntoUMLRelationEndValidationRule isAbstract description: 'RelationEndVerification base class must be abstract'.
 	self deny: OPOntoUMLAllowedSubtypesRule isAbstract description: 'AllowedSubtypesVerification must be concrete'.
 	self deny: OPOntoUMLIdentityRequiredRule isAbstract description: 'IdentityRequiredVerification must be concrete'.
-	self deny: OPOntoUMLRelationSourceRule isAbstract description: 'RelationSourceVerification must be concrete'
+	self deny: OPOntoUMLRelationSourceRule isAbstract description: 'RelationSourceVerification must be concrete'.
+	self deny: OPOntoUMLBinOverAntipatternRule isAbstract description: 'BinOver antipattern rule must be concrete'.
+	self deny: OPOntoUMLFreeRoleAntipatternRule isAbstract description: 'FreeRole antipattern rule must be concrete'
+]
+
+{ #category : 'tests' }
+OPOntoUMLValidationRuleTest >> testSharedHierarchyAndMultiplicityHelpers [
+
+	| rule kind subkind otherKind mixinA mixinB model finiteEnd unlimitedEnd invalidEnd |
+	rule := OPOntoUMLValidationRule new.
+	kind := OPUMLClass new
+		        name: 'Kind';
+		        applyStereotype: OntoUMLKind new;
+		        yourself.
+	subkind := OPUMLClass new
+		           name: 'SubKind';
+		           applyStereotype: OntoUMLSubKind new;
+		           yourself.
+	otherKind := OPUMLClass new
+		             name: 'OtherKind';
+		             applyStereotype: OntoUMLKind new;
+		             yourself.
+	mixinA := OPUMLClass new
+		          name: 'MixinA';
+		          applyStereotype: OntoUMLMixin new;
+		          yourself.
+	mixinB := OPUMLClass new
+		          name: 'MixinB';
+		          applyStereotype: OntoUMLMixin new;
+		          yourself.
+	model := {
+		         kind.
+		         subkind.
+		         otherKind.
+		         mixinA.
+		         mixinB.
+		         (OPUMLGeneralization new
+			          general: kind;
+			          specific: subkind;
+			          yourself).
+		         (OPUMLGeneralization new
+			          general: mixinA;
+			          specific: kind;
+			          yourself).
+		         (OPUMLGeneralization new
+			          general: mixinB;
+			          specific: subkind;
+			          yourself) }.
+
+	self assertCollection: (rule ancestorsAndSelfOf: subkind) hasSameElements: {
+			subkind.
+			kind.
+			mixinA.
+			mixinB }.
+	self assertCollection: (rule directSuperclassesOf: subkind inModel: model) hasSameElements: {
+			kind.
+			mixinB }.
+	self assertCollection: (rule sortalDescendantsOf: mixinA in: model) hasSameElements: {
+			kind.
+			subkind }.
+	self
+		assert: (rule hasAncestorOverlapIn: {
+					 subkind.
+					 kind })
+		description: 'Subtype and supertype must report ancestor overlap'.
+	self
+		deny: (rule hasAncestorOverlapIn: {
+					 kind.
+					 otherKind })
+		description: 'Disjoint kinds must not report ancestor overlap'.
+	self
+		assert: (rule
+				 checkOverlapForMixins: {
+						 mixinA.
+						 mixinB }
+				 from: model)
+		description: 'Mixins sharing sortal descendant must report overlap'.
+	self deny: (rule checkOverlapForMixins: { mixinA } from: model) description: 'Single mixin must not report overlap with itself'.
+
+	finiteEnd := OPUMLProperty new
+		             upperValue: (OPUMLLiteralUnlimitedNatural new value: 2);
+		             yourself.
+	unlimitedEnd := OPUMLProperty new
+		                upperValue: (OPUMLLiteralUnlimitedNatural new value: '*');
+		                yourself.
+	invalidEnd := OPUMLProperty new
+		              upperValue: (OPUMLLiteralUnlimitedNatural new value: 'invalid');
+		              yourself.
+	self assert: (rule numericUpperBoundOf: finiteEnd) equals: 2.
+	self assert: (rule numericUpperBoundOf: unlimitedEnd) equals: Float infinity.
+	self assert: (rule numericUpperBoundOf: invalidEnd) equals: 0.
+	self
+		assert: (rule totalUpperMultiplicityOf: {
+					 finiteEnd.
+					 finiteEnd })
+		equals: 4.
+	self
+		assert: (rule totalUpperMultiplicityOf: {
+					 finiteEnd.
+					 unlimitedEnd })
+		equals: Float infinity
+]
+
+{ #category : 'tests' }
+OPOntoUMLValidationRuleTest >> testSharedStereotypeConstants [
+
+	self assertCollection: OPOntoUMLValidationRule identityProviders hasSameElements: {
+			OntoUMLKind.
+			OntoUMLCollective.
+			OntoUMLQuantity.
+			OntoUMLRelator.
+			OntoUMLMode.
+			OntoUMLQuality }.
+	self assertCollection: OPOntoUMLValidationRule rigidTypes hasSameElements: {
+			OntoUMLKind.
+			OntoUMLSubKind.
+			OntoUMLCollective.
+			OntoUMLQuantity.
+			OntoUMLRelator.
+			OntoUMLMode.
+			OntoUMLQuality.
+			OntoUMLCategory }.
+	self assertCollection: OPOntoUMLValidationRule antiRigidTypes hasSameElements: {
+			OntoUMLRole.
+			OntoUMLRoleMixin.
+			OntoUMLPhase.
+			OntoUMLPhaseMixin }.
+	self assertCollection: OPOntoUMLValidationRule partWholeAssociations hasSameElements: {
+			OntoUMLSubCollectionOf.
+			OntoUMLSubQuantityOf.
+			OntoUMLMemberOf.
+			OntoUMLComponentOf }
 ]
 
 { #category : 'tests' }

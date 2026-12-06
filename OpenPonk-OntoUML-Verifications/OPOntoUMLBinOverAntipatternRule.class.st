@@ -7,7 +7,7 @@ Documentation for BinOver anti-pattern can be found on ontouml.org. Direct link 
 "
 Class {
 	#name : 'OPOntoUMLBinOverAntipatternRule',
-	#superclass : 'OPOntoUMLValidationRule',
+	#superclass : 'OPOntoUMLAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -16,17 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLBinOverAntipatternRule class >> abbreviation [
 	^ 'BinOver'.
-]
-
-{ #category : 'constants' }
-OPOntoUMLBinOverAntipatternRule class >> identityProviders [
-	^ { OntoUMLKind. OntoUMLCollective. OntoUMLQuantity. OntoUMLRelator. OntoUMLMode. OntoUMLQuality. }
-]
-
-{ #category : 'accessing' }
-OPOntoUMLBinOverAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -47,10 +36,8 @@ OPOntoUMLBinOverAntipatternRule >> checkBinOverFor: aSource and: aTarget from: a
 	| sourceStereotype targetStereotype sourceAndAncestors targetAndAncestors |
 	sourceStereotype := OntoUMLModelQuery getStereotype: aSource.
 	targetStereotype := OntoUMLModelQuery getStereotype: aTarget.
-	sourceAndAncestors := OntoUMLModelQuery getAncestorsFor: aSource.
-	sourceAndAncestors add: aSource.
-	targetAndAncestors := OntoUMLModelQuery getAncestorsFor: aTarget.
-	targetAndAncestors add: aTarget.
+	sourceAndAncestors := self ancestorsAndSelfOf: aSource.
+	targetAndAncestors := self ancestorsAndSelfOf: aTarget.
 
 	aSource = aTarget ifTrue: [ ^ true ].
 	(sourceAndAncestors includes: aTarget) ifTrue: [ ^ true ].
@@ -77,17 +64,17 @@ OPOntoUMLBinOverAntipatternRule >> checkBinOverFor: aSource and: aTarget from: a
 
 { #category : 'verification' }
 OPOntoUMLBinOverAntipatternRule >> checkBinOverForMixins: aSource and: aTarget from: aModel [
+
 	| sourceChildren targetChildren sourceAncestors targetAncestors |
-	sourceChildren := (OntoUMLModelQuery getDescendantsFor: aSource from: aModel)
-		select: [ :entity | OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'Sortal' ].
-	targetChildren := (OntoUMLModelQuery getDescendantsFor: aTarget from: aModel)
-		select: [ :entity | OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'Sortal' ].
+	sourceChildren := self sortalDescendantsOf: aSource in: aModel.
+	targetChildren := self sortalDescendantsOf: aTarget in: aModel.
 	(sourceChildren anySatisfy: [ :source | targetChildren includes: source ]) ifTrue: [ ^ true ].
-	sourceAncestors := (OntoUMLModelQuery getAncestorsFor: aSource)
-		select: [ :entity | OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'MixinClass' ].
-	targetAncestors := (OntoUMLModelQuery getAncestorsFor: aTarget)
-		select: [ :entity | OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'MixinClass' ].
-	^ sourceChildren isEmpty and: (targetChildren isEmpty and: (sourceAncestors anySatisfy: [ :source | targetAncestors includes: source ]))
+	sourceAncestors := (OntoUMLModelQuery getAncestorsFor: aSource) select: [ :entity |
+		                   OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'MixinClass' ].
+	targetAncestors := (OntoUMLModelQuery getAncestorsFor: aTarget) select: [ :entity |
+		                   OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'MixinClass' ].
+	^ sourceChildren isEmpty and: [
+		  targetChildren isEmpty and: [ sourceAncestors anySatisfy: [ :source | targetAncestors includes: source ] ] ]
 ]
 
 { #category : 'verification' }

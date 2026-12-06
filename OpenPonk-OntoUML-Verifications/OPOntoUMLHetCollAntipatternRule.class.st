@@ -7,7 +7,7 @@ Documentation for HetColl anti-pattern can be found on ontouml.org. Direct link 
 "
 Class {
 	#name : 'OPOntoUMLHetCollAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -16,12 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLHetCollAntipatternRule class >> abbreviation [
 	^ 'HetColl'.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLHetCollAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -64,8 +58,7 @@ OPOntoUMLHetCollAntipatternRule >> validateObject: aVerifiedObject inModel: aVer
 	| parts ancestorsAndSelf |
 	(self isApplicableFor: aVerifiedObject in: aVerifiedModel) ifFalse: [ ^ {  } ].
 
-	ancestorsAndSelf := OntoUMLModelQuery getAncestorsFor: aVerifiedObject.
-	ancestorsAndSelf add: aVerifiedObject.
+	ancestorsAndSelf := self ancestorsAndSelfOf: aVerifiedObject.
 
 	parts := OntoUMLModelQuery
 		         getAssociationsFrom: aVerifiedModel

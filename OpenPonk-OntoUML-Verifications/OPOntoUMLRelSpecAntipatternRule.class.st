@@ -7,7 +7,7 @@ Documentation for RelSpecs anti-pattern can be found on ontouml.org. Direct link
 "
 Class {
 	#name : 'OPOntoUMLRelSpecAntipatternRule',
-	#superclass : 'OPOntoUMLValidationRule',
+	#superclass : 'OPOntoUMLAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -16,12 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLRelSpecAntipatternRule class >> abbreviation [
 	^ 'RelSpec'.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLRelSpecAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -39,18 +33,17 @@ OPOntoUMLRelSpecAntipatternRule >> createWarningMessageFor: aVerifiedObject and:
 
 { #category : 'verification' }
 OPOntoUMLRelSpecAntipatternRule >> relSpecsExistsBetween: aAssociationA and: aAssociationB [
+
 	| sourceA targetA sourceB targetB sourceAncestorsB targetAncestorsB |
 	sourceA := OntoUMLModelQuery getSourceFrom: aAssociationA.
 	targetA := OntoUMLModelQuery getTargetFrom: aAssociationA.
 	sourceB := OntoUMLModelQuery getSourceFrom: aAssociationB.
 	targetB := OntoUMLModelQuery getTargetFrom: aAssociationB.
-	sourceAncestorsB := OntoUMLModelQuery getAncestorsFor: sourceB.
-	sourceAncestorsB add: sourceB.	
-	targetAncestorsB := OntoUMLModelQuery getAncestorsFor: targetB.
-	targetAncestorsB add: targetB.	
-	
-	^ ((sourceAncestorsB includes: sourceA) and: (targetAncestorsB includes: targetA))
-		or: ((sourceAncestorsB includes: targetA) and: (targetAncestorsB includes: sourceA)).
+	sourceAncestorsB := self ancestorsAndSelfOf: sourceB.
+	targetAncestorsB := self ancestorsAndSelfOf: targetB.
+
+	^ ((sourceAncestorsB includes: sourceA) and: [ targetAncestorsB includes: targetA ]) or: [
+		  (sourceAncestorsB includes: targetA) and: [ targetAncestorsB includes: sourceA ] ]
 ]
 
 { #category : 'validating' }

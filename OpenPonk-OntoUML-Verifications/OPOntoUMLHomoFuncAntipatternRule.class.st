@@ -7,7 +7,7 @@ Documentation for HomoFunc anti-pattern can be found on ontouml.org. Direct link
 "
 Class {
 	#name : 'OPOntoUMLHomoFuncAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -19,12 +19,6 @@ OPOntoUMLHomoFuncAntipatternRule class >> abbreviation [
 ]
 
 { #category : 'accessing' }
-OPOntoUMLHomoFuncAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
-]
-
-{ #category : 'accessing' }
 OPOntoUMLHomoFuncAntipatternRule class >> targetClass [
 	^ OPUMLAssociation.
 ]
@@ -32,12 +26,6 @@ OPOntoUMLHomoFuncAntipatternRule class >> targetClass [
 { #category : 'constants' }
 OPOntoUMLHomoFuncAntipatternRule class >> verifiedStereotypes [
 	^ { OntoUMLComponentOf. }.
-]
-
-{ #category : 'testing' }
-OPOntoUMLHomoFuncAntipatternRule >> getSortalDescendantsFor: aElement from: aModel [
-	^ (OntoUMLModelQuery getDescendantsFor: aElement from: aModel)
-	 		select: [ :descendant | OntoUMLModelQuery isStereotypeOf: descendant oclKindOf: 'Sortal'. ].
 ]
 
 { #category : 'testing' }
@@ -77,9 +65,8 @@ OPOntoUMLHomoFuncAntipatternRule >> validateObject: aVerifiedAssociation inModel
 	"whole has to be functional complex"
 	(self isFunctionalComplex: whole in: aVerifiedModel) ifFalse: [ ^ {  } ].
 	"whole cannot have any other direct or indirect componentOf connections"
-	wholeAncestorsAndDescendants := self getSortalDescendantsFor: whole from: aVerifiedModel.
-	wholeAncestorsAndDescendants addAll: (OntoUMLModelQuery getAncestorsFor: whole).
-	wholeAncestorsAndDescendants add: whole.
+	wholeAncestorsAndDescendants := self sortalDescendantsOf: whole in: aVerifiedModel.
+	wholeAncestorsAndDescendants addAll: (self ancestorsAndSelfOf: whole).
 	((OntoUMLModelQuery getAssociationsFrom: aVerifiedModel withStereotype: OntoUMLComponentOf) anySatisfy: [ :componentOf |
 			 (wholeAncestorsAndDescendants includes: componentOf memberEnds first type) and: [
 				 componentOf memberEnds second type ~= partEnd type ] ]) ifTrue: [ ^ {  } ].

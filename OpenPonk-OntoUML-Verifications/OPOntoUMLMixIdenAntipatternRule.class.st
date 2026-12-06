@@ -7,9 +7,7 @@ Documentation for MixIden anti-pattern can be found on ontouml.org. Direct link 
 "
 Class {
 	#name : 'OPOntoUMLMixIdenAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
-	#traits : 'OPTOntoUMLAncestorGatherer',
-	#classTraits : 'OPTOntoUMLAncestorGatherer classTrait',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -18,17 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLMixIdenAntipatternRule class >> abbreviation [
 	^ 'MixIden'.
-]
-
-{ #category : 'constants' }
-OPOntoUMLMixIdenAntipatternRule class >> identityProviders [
-	^ { OntoUMLKind. OntoUMLCollective. OntoUMLQuantity. OntoUMLRelator. OntoUMLMode. OntoUMLQuality. }
-]
-
-{ #category : 'accessing' }
-OPOntoUMLMixIdenAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }

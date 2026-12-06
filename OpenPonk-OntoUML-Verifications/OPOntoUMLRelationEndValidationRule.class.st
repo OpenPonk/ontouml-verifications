@@ -28,14 +28,6 @@ OPOntoUMLRelationEndValidationRule >> endRoleName [
 ]
 
 { #category : 'verification' }
-OPOntoUMLRelationEndValidationRule >> getDirectParentsOf: aChild fromModel: aModel [
-
-	^ (aModel select: [ :element | element class = OPUMLGeneralization ])
-		  select: [ :generalizaion | generalizaion specific = aChild ]
-		  thenCollect: [ :generalization | generalization general ]
-]
-
-{ #category : 'verification' }
 OPOntoUMLRelationEndValidationRule >> getErrorMessageFor: aEnd withAssociation: aAssociation [
 
 	| endName associationStereotypeName |
@@ -59,14 +51,12 @@ OPOntoUMLRelationEndValidationRule >> getParentsOf: aChild fromModel: aModel [
 ]
 
 { #category : 'verification' }
-OPOntoUMLRelationEndValidationRule >> getParentsOf: aChild fromModel: aModel withAccumulator: aParentAccumulator [ 
+OPOntoUMLRelationEndValidationRule >> getParentsOf: aChild fromModel: aModel withAccumulator: aParentAccumulator [
+
 	| directParents |
-	directParents := (self getDirectParentsOf: aChild fromModel: aModel)
-		reject: [ :parent | aParentAccumulator includes: parent. ].
+	directParents := (self directSuperclassesOf: aChild inModel: aModel) reject: [ :parent | aParentAccumulator includes: parent ].
 	aParentAccumulator addAll: directParents.
-	directParents do: [ :parent | 
-		self getParentsOf: parent fromModel: aModel withAccumulator: aParentAccumulator ].
-	
+	directParents do: [ :parent | self getParentsOf: parent fromModel: aModel withAccumulator: aParentAccumulator ]
 ]
 
 { #category : 'verification' }

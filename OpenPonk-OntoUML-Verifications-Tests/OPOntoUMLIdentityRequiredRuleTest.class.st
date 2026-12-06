@@ -59,7 +59,7 @@ OPOntoUMLIdentityRequiredRuleTest >> testGetSuperClassesFromModel [
 		         role.
 		         gen1.
 		         gen2 }.
-	self assertCollection: (self getTestedClass new getSuperClasses: role fromModel: model) hasSameElements: { subkind }
+	self assertCollection: (self getTestedClass new directSuperclassesOf: role inModel: model) hasSameElements: { subkind }
 ]
 
 { #category : 'tests' }

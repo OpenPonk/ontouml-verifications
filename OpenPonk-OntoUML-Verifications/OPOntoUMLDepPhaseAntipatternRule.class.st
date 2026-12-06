@@ -7,7 +7,7 @@ Documentation for DepPhase anti-pattern can be found on ontouml.org. Direct link
 "
 Class {
 	#name : 'OPOntoUMLDepPhaseAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -16,12 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLDepPhaseAntipatternRule class >> abbreviation [
 	^ 'DepPhase'.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLDepPhaseAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }

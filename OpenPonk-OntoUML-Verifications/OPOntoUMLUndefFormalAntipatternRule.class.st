@@ -7,9 +7,7 @@ Documentation for UndefFormal anti-pattern can be found on ontouml.org. Direct l
 "
 Class {
 	#name : 'OPOntoUMLUndefFormalAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
-	#traits : 'OPTOntoUMLAncestorGatherer',
-	#classTraits : 'OPTOntoUMLAncestorGatherer classTrait',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -18,12 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLUndefFormalAntipatternRule class >> abbreviation [
 	^ 'UndefFormal'.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLUndefFormalAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -37,23 +29,17 @@ OPOntoUMLUndefFormalAntipatternRule class >> verifiedStereotypes [
 ]
 
 { #category : 'verification' }
-OPOntoUMLUndefFormalAntipatternRule >> attributesExistFor: aClass [
-
-	^ (aClass oclIsKindOf: #Class) and: [ aClass ownedAttributes isNotNil and: [ aClass ownedAttributes isNotEmpty ] ]
-]
-
-{ #category : 'verification' }
 OPOntoUMLUndefFormalAntipatternRule >> qualitiesExistFor: aObject inModel: aModel [
+
 	| ancestorsAndSelf characterisations |
-	characterisations := OntoUMLModelQuery getAssociationsFrom: aModel
-		withStereotype: OntoUMLCharacterization 
-		filterBy: [ :characterisation |
-			(self class getStereotype: characterisation memberEnds second type) class == OntoUMLQuality ].
+	characterisations := OntoUMLModelQuery
+		                     getAssociationsFrom: aModel
+		                     withStereotype: OntoUMLCharacterization
+		                     filterBy: [ :characterisation |
+		                     (self class getStereotype: characterisation memberEnds second type) class == OntoUMLQuality ].
 	characterisations ifEmpty: [ ^ false ].
-	ancestorsAndSelf := OntoUMLModelQuery getAncestorsFor: aObject.
-	ancestorsAndSelf add: aObject.
-	^ characterisations
-		anySatisfy: [ :characterisation | ancestorsAndSelf includes: characterisation memberEnds first type ].
+	ancestorsAndSelf := self ancestorsAndSelfOf: aObject.
+	^ characterisations anySatisfy: [ :characterisation | ancestorsAndSelf includes: characterisation memberEnds first type ]
 ]
 
 { #category : 'validating' }

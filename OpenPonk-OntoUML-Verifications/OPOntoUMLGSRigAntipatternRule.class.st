@@ -7,7 +7,7 @@ Documentation for GSRig anti-pattern can be found on ontouml.org. Direct link is
 "
 Class {
 	#name : 'OPOntoUMLGSRigAntipatternRule',
-	#superclass : 'OPOntoUMLValidationRule',
+	#superclass : 'OPOntoUMLAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -16,22 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLGSRigAntipatternRule class >> abbreviation [
 	^ 'GSRig'.
-]
-
-{ #category : 'constants' }
-OPOntoUMLGSRigAntipatternRule class >> getAntiRigidTypes [
-	^ { OntoUMLRole. OntoUMLRoleMixin. OntoUMLPhase. OntoUMLPhaseMixin. }.
-]
-
-{ #category : 'constants' }
-OPOntoUMLGSRigAntipatternRule class >> getRigidTypes [
-	^ {  OntoUMLKind. OntoUMLSubKind. OntoUMLCollective. OntoUMLQuantity. OntoUMLRelator. OntoUMLMode. OntoUMLQuality. OntoUMLCategory. }.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLGSRigAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -50,26 +34,23 @@ OPOntoUMLGSRigAntipatternRule >> createWarningMessagesFor: aGenSet [
 
 { #category : 'verification' }
 OPOntoUMLGSRigAntipatternRule >> includesAntiRigidSubtype: aVerifiedGeneralizationSet [
-	^ (aVerifiedGeneralizationSet generalizations anySatisfy: 
-		[ :generalization | self class getAntiRigidTypes includes: 
-			(OntoUMLModelQuery getStereotypeClass: generalization specific). ]).
-	
+
+	^ aVerifiedGeneralizationSet generalizations anySatisfy: [ :generalization |
+		  self class antiRigidTypes includes: (OntoUMLModelQuery getStereotypeClass: generalization specific) ]
 ]
 
 { #category : 'verification' }
 OPOntoUMLGSRigAntipatternRule >> includesRigidSubtype: aVerifiedGeneralizationSet [
-	^ (aVerifiedGeneralizationSet generalizations anySatisfy: 
-		[ :generalization | self class getRigidTypes includes: 
-			(OntoUMLModelQuery getStereotypeClass: generalization specific). ]).
-	
+
+	^ aVerifiedGeneralizationSet generalizations anySatisfy: [ :generalization |
+		  self class rigidTypes includes: (OntoUMLModelQuery getStereotypeClass: generalization specific) ]
 ]
 
 { #category : 'verification' }
 OPOntoUMLGSRigAntipatternRule >> isSupertypeRigid: aVerifiedGeneralizationSet [
-	^ (aVerifiedGeneralizationSet generalizations allSatisfy: 
-		[ :generalization | self class getRigidTypes includes: 
-			(OntoUMLModelQuery getStereotypeClass: generalization general). ]).
-	
+
+	^ aVerifiedGeneralizationSet generalizations allSatisfy: [ :generalization |
+		  self class rigidTypes includes: (OntoUMLModelQuery getStereotypeClass: generalization general) ]
 ]
 
 { #category : 'validating' }

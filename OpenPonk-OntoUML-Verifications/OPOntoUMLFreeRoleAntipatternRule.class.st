@@ -7,7 +7,7 @@ Documentation for FreeRole anti-pattern can be found on ontouml.org. Direct link
 "
 Class {
 	#name : 'OPOntoUMLFreeRoleAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -16,12 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLFreeRoleAntipatternRule class >> abbreviation [
 	^ 'FreeRole'.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLFreeRoleAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -35,15 +29,6 @@ OPOntoUMLFreeRoleAntipatternRule class >> verifiedStereotypes [
 ]
 
 { #category : 'verification' }
-OPOntoUMLFreeRoleAntipatternRule >> fulfillsRelationalDependency: aRelation [
-
-	| sourceLowerBound targetLowerBound |
-	sourceLowerBound := (OntoUMLModelQuery getSourceEndFrom: aRelation) lower.
-	targetLowerBound := (OntoUMLModelQuery getTargetEndFrom: aRelation) lower.
-	^ sourceLowerBound >= 1 and: [ targetLowerBound >= 1 ]
-]
-
-{ #category : 'verification' }
 OPOntoUMLFreeRoleAntipatternRule >> isFreeRoleOccuringFor: aVerifiedObject withModel: aVerifiedModel [
 	| roleAncestors |
 	 "Get all ancestors stereotyped as Rolen."
@@ -51,19 +36,6 @@ OPOntoUMLFreeRoleAntipatternRule >> isFreeRoleOccuringFor: aVerifiedObject withM
 		 (OntoUMLModelQuery isStereotypeOf: ancestor oclKindOf: 'Role'). ].
 	"Check if there is at least one mandatory relation connected to object in the roleAncestors collection."
 	^ self isMandatoryRelationConnectedTo: roleAncestors withModel: aVerifiedModel.
-]
-
-{ #category : 'verification' }
-OPOntoUMLFreeRoleAntipatternRule >> isMandatoryRelationConnectedTo: aObjectCollection withModel: aVerifiedModel [
-	| relations |
-	"Get all relations connected to one or more objects from aObjectCollection."
-	relations := OntoUMLModelQuery getAssociationsFrom: aVerifiedModel
-		filterBy: [ :association |
-			({OntoUMLMediation. OntoUMLMaterial. OntoUMLComponentOf. OntoUMLMemberOf. OntoUMLSubCollectionOf.}
-				includes: (self class getStereotype: association) class)
-					and: [ association memberEnds anySatisfy: [ :end | aObjectCollection includes: end type ]. ]. ].
-	"Filter out all relations that don't fulfill relation dependecy."	
-	^ relations anySatisfy: [ :relation | self fulfillsRelationalDependency: relation ].
 ]
 
 { #category : 'verification' }

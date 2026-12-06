@@ -7,7 +7,7 @@ Documentation for ImpAbs anti-pattern can be found on ontouml.org. Direct link i
 "
 Class {
 	#name : 'OPOntoUMLImpAbsAntipatternRule',
-	#superclass : 'OPOntoUMLValidationRule',
+	#superclass : 'OPOntoUMLAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -16,12 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLImpAbsAntipatternRule class >> abbreviation [
 	^ 'ImpAbs'.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLImpAbsAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -37,7 +31,7 @@ OPOntoUMLImpAbsAntipatternRule >> checkNumberOfChildrenFor: aElementEnd from: aM
 { #category : 'verification' }
 OPOntoUMLImpAbsAntipatternRule >> checkUpperMultiplicityFor: aEnd [
 
-	^ aEnd upperBound = '*' or: [ aEnd upperBound >= 2 ]
+	^ (self numericUpperBoundOf: aEnd) >= 2
 ]
 
 { #category : 'validating' }

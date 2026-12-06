@@ -7,7 +7,7 @@ Documentation for MultDep anti-pattern can be found on ontouml.org. Direct link 
 "
 Class {
 	#name : 'OPOntoUMLMultDepAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -16,12 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLMultDepAntipatternRule class >> abbreviation [
 	^ 'MultDep'.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLMultDepAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -35,28 +29,14 @@ OPOntoUMLMultDepAntipatternRule class >> verifiedStereotypes [
 ]
 
 { #category : 'verification' }
-OPOntoUMLMultDepAntipatternRule >> checkForRelatorOverlap: aRelators [
-	| accumulator tmpAccumulator |
-	accumulator := Set new.
-	aRelators do: 
-		[ :relator | tmpAccumulator := OntoUMLModelQuery getAncestorsFor: relator.
-			tmpAccumulator add: relator. 
-			tmpAccumulator do: 
-			[ :elementOrAncestor | (accumulator includes: elementOrAncestor)
-				ifTrue: [ ^ true. ]
-				ifFalse: [ accumulator add: elementOrAncestor.].
-			].
-		].
-	^ false.
-]
-
-{ #category : 'verification' }
 OPOntoUMLMultDepAntipatternRule >> relatorHierarchyExistsFor: aAssociationSet with: aVerifiedObject [
+
 	| relators |
-	relators := aAssociationSet collect: [ :association | (OntoUMLModelQuery getSourceFrom: association) = aVerifiedObject 
-			ifFalse: [ (OntoUMLModelQuery getSourceFrom: association) ] 
-			ifTrue: [ (OntoUMLModelQuery getTargetFrom: association) ] ].
-	^ self checkForRelatorOverlap: relators.
+	relators := aAssociationSet collect: [ :association |
+			            (OntoUMLModelQuery getSourceFrom: association) = aVerifiedObject
+				            ifFalse: [ OntoUMLModelQuery getSourceFrom: association ]
+				            ifTrue: [ OntoUMLModelQuery getTargetFrom: association ] ].
+	^ self hasAncestorOverlapIn: relators
 ]
 
 { #category : 'validating' }

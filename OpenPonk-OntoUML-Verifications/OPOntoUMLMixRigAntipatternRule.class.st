@@ -7,7 +7,7 @@ Documentation for MixRig anti-pattern can be found on ontouml.org. Direct link i
 "
 Class {
 	#name : 'OPOntoUMLMixRigAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -16,22 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLMixRigAntipatternRule class >> abbreviation [
 	^ 'MixRig'.
-]
-
-{ #category : 'constants' }
-OPOntoUMLMixRigAntipatternRule class >> getAntiRigidTypes [
-	^ { OntoUMLRole. OntoUMLRoleMixin. OntoUMLPhase. OntoUMLPhaseMixin. }.
-]
-
-{ #category : 'constants' }
-OPOntoUMLMixRigAntipatternRule class >> getRigidTypes [
-	^ {  OntoUMLKind. OntoUMLSubKind. OntoUMLCollective. OntoUMLQuantity. OntoUMLRelator. OntoUMLMode. OntoUMLQuality. OntoUMLCategory. }.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLMixRigAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -64,14 +48,13 @@ OPOntoUMLMixRigAntipatternRule >> validateObject: aVerifiedObject inModel: aVeri
 		select: [ :subtype | (OntoUMLModelQuery getStereotypeClass: subtype) = OntoUMLMixin ]
 		thenDo: [ :mixin | self getDescendantsOfMixin: mixin withModel: aVerifiedModel into: subtypes ].
 	hasRigidSubtypes := subtypes anySatisfy: [ :element |
-		                    self class getRigidTypes includes: (OntoUMLModelQuery getStereotypeClass: element) ].
+		                    self class rigidTypes includes: (OntoUMLModelQuery getStereotypeClass: element) ].
 	hasAntiRigidSubtypes := subtypes anySatisfy: [ :element |
-		                        self class getAntiRigidTypes includes: (OntoUMLModelQuery getStereotypeClass: element) ].
+		                        self class antiRigidTypes includes: (OntoUMLModelQuery getStereotypeClass: element) ].
 	(subtypes asSet size = 1 or: (hasRigidSubtypes and: hasAntiRigidSubtypes) not) ifTrue: [
 			^ { (self
 				   warningFor: aVerifiedObject
 				   text:
 				   (String streamContents: [ :stream | stream << 'All subtypes of Mixin ' << aVerifiedObject name << ' have same rigidity.' ])) } ].
-	"else"
 	^ {  }
 ]

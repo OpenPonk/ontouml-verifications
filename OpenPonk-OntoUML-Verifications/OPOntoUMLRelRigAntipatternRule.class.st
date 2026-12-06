@@ -7,7 +7,7 @@ Documentation for RelRig anti-pattern can be found on ontouml.org. Direct link i
 "
 Class {
 	#name : 'OPOntoUMLRelRigAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -16,12 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLRelRigAntipatternRule class >> abbreviation [
 	^ 'RelRig'.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLRelRigAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }

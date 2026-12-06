@@ -7,9 +7,7 @@ Documentation for UndefPhase anti-pattern can be found on ontouml.org. Direct li
 "
 Class {
 	#name : 'OPOntoUMLUndefPhaseAntipatternRule',
-	#superclass : 'OPOntoUMLValidationRule',
-	#traits : 'OPTOntoUMLAncestorGatherer',
-	#classTraits : 'OPTOntoUMLAncestorGatherer classTrait',
+	#superclass : 'OPOntoUMLAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -35,12 +33,6 @@ OPOntoUMLUndefPhaseAntipatternRule class >> canValidate: aVerifiedObject [
 ]
 
 { #category : 'accessing' }
-OPOntoUMLUndefPhaseAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
-]
-
-{ #category : 'accessing' }
 OPOntoUMLUndefPhaseAntipatternRule class >> targetClass [
 	^ OPUMLGeneralizationSet.
 ]
@@ -63,11 +55,6 @@ OPOntoUMLUndefPhaseAntipatternRule >> aspectsExistFor: aElement inModel: aModel 
 	ancestorsAndSelf add: aElement.
 	^ characterisations
 		anySatisfy: [ :characterisation | ancestorsAndSelf includes: characterisation memberEnds first type ].
-]
-
-{ #category : 'verification' }
-OPOntoUMLUndefPhaseAntipatternRule >> attributesExistFor: aClass [
-	^ aClass ownedAttributes isNotNil and: aClass ownedAttributes isNotEmpty.
 ]
 
 { #category : 'verification' }

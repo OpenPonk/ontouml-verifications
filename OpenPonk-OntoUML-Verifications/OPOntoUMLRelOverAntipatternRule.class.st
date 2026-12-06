@@ -7,9 +7,7 @@ Documentation for RelOver anti-pattern can be found on ontouml.org. Direct link 
 "
 Class {
 	#name : 'OPOntoUMLRelOverAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
-	#traits : 'OPTOntoUMLAncestorGatherer',
-	#classTraits : 'OPTOntoUMLAncestorGatherer classTrait',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -18,12 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLRelOverAntipatternRule class >> abbreviation [
 	^ 'RelOver'.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLRelOverAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -38,36 +30,14 @@ OPOntoUMLRelOverAntipatternRule class >> verifiedStereotypes [
 
 { #category : 'verification' }
 OPOntoUMLRelOverAntipatternRule >> checkForOverlap: aMediatedEnds [
-	| accumulator tmpAccumulator |
-	accumulator := Set new.
-	aMediatedEnds do: 
-		[ :end | tmpAccumulator := Set new.
-			tmpAccumulator add: end type. 
-			OntoUMLModelQuery  getAncestorsFor: end type into: tmpAccumulator.
-			tmpAccumulator do: 
-			[ :elementOrAncestor | (accumulator includes: elementOrAncestor)
-				ifTrue: [ ^ true. ]
-				ifFalse: [ accumulator add: elementOrAncestor.].
-			].
-		].
-	^ false.
-]
 
-{ #category : 'verification' }
-OPOntoUMLRelOverAntipatternRule >> checkOverlapForMixins: aMixinCollection from: aModel [
-	| children accumulator |
-	accumulator := Set new.
-	aMixinCollection do: [ :mixin | 
-		children := (OntoUMLModelQuery getDescendantsFor: mixin from: aModel) 
-			select: [ :entity | OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'Sortal' ].
-		children do: [ :child | (accumulator includes: child) ifTrue: [ ^ true. ] ifFalse: [ accumulator add: child. ]. ]. ].	
-	^ false.
+	^ self hasAncestorOverlapIn: (aMediatedEnds collect: #type)
 ]
 
 { #category : 'verification' }
 OPOntoUMLRelOverAntipatternRule >> checkUpperMultiplicityFor: aMediatedEnds [
-	^ (aMediatedEnds collect: [ :end | end upper = '*' ifTrue: [ Float infinity. ] ifFalse: [ end upper. ]. ]) sumNumbers > 2.
-	
+
+	^ (self totalUpperMultiplicityOf: aMediatedEnds) > 2
 ]
 
 { #category : 'verification' }

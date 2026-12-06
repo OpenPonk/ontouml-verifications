@@ -7,9 +7,7 @@ Documentation for WholeOver anti-pattern can be found on ontouml.org. Direct lin
 "
 Class {
 	#name : 'OPOntoUMLWholeOverAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
-	#traits : 'OPTOntoUMLAncestorGatherer',
-	#classTraits : 'OPTOntoUMLAncestorGatherer classTrait',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -18,17 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLWholeOverAntipatternRule class >> abbreviation [
 	^ 'WholeOver'.
-]
-
-{ #category : 'constants' }
-OPOntoUMLWholeOverAntipatternRule class >> partWholeAssociations [
-	^ { OntoUMLSubCollectionOf. OntoUMLSubQuantityOf. OntoUMLMemberOf. OntoUMLComponentOf. }.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLWholeOverAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -61,7 +48,8 @@ OPOntoUMLWholeOverAntipatternRule >> checkForOverlap: aPartEnds inModel: aModel 
 
 { #category : 'verification' }
 OPOntoUMLWholeOverAntipatternRule >> checkUpperMultiplicityFor: aPartEnds [
-	^ (aPartEnds collect: [ :end | end upper = '*' ifTrue: [ Float infinity ] ifFalse: [ end upper ]]) sumNumbers >= 2.
+
+	^ (self totalUpperMultiplicityOf: aPartEnds) >= 2
 ]
 
 { #category : 'verification' }

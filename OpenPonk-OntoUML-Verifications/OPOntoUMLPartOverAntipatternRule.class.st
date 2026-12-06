@@ -7,9 +7,7 @@ Documentation for PartOver anti-pattern can be found on ontouml.org. Direct link
 "
 Class {
 	#name : 'OPOntoUMLPartOverAntipatternRule',
-	#superclass : 'OPOntoUMLStereotypeValidationRule',
-	#traits : 'OPTOntoUMLAncestorGatherer',
-	#classTraits : 'OPTOntoUMLAncestorGatherer classTrait',
+	#superclass : 'OPOntoUMLStereotypeAntipatternRule',
 	#category : 'OpenPonk-OntoUML-Verifications-Antipattern-Rules',
 	#package : 'OpenPonk-OntoUML-Verifications',
 	#tag : 'Antipattern-Rules'
@@ -18,17 +16,6 @@ Class {
 { #category : 'accessing' }
 OPOntoUMLPartOverAntipatternRule class >> abbreviation [
 	^ 'PartOver'.
-]
-
-{ #category : 'constants' }
-OPOntoUMLPartOverAntipatternRule class >> partWholeAssociations [
-	^ { OntoUMLSubCollectionOf. OntoUMLSubQuantityOf. OntoUMLMemberOf. OntoUMLComponentOf. }.
-]
-
-{ #category : 'accessing' }
-OPOntoUMLPartOverAntipatternRule class >> ruleCategory [
-
-	^ #antipattern
 ]
 
 { #category : 'accessing' }
@@ -43,37 +30,14 @@ OPOntoUMLPartOverAntipatternRule class >> verifiedStereotypes [
 
 { #category : 'verification' }
 OPOntoUMLPartOverAntipatternRule >> checkForOverlap: aMediatedEnds [
-	| accumulator tmpAccumulator |
-	accumulator := Set new.
-	aMediatedEnds do: 
-		[ :association | tmpAccumulator := OntoUMLModelQuery getAncestorsFor: (OntoUMLModelQuery getSourceFrom: association).
-			tmpAccumulator add: (OntoUMLModelQuery getSourceFrom: association). 
-			tmpAccumulator do: 
-			[ :elementOrAncestor | (accumulator includes: elementOrAncestor)
-				ifTrue: [ ^ true. ]
-				ifFalse: [ accumulator add: elementOrAncestor.].
-			].
-		].
-	^ false.
-]
 
-{ #category : 'verification' }
-OPOntoUMLPartOverAntipatternRule >> checkOverlapForMixins: aMixinCollection from: aModel [
-	| children accumulator |
-	accumulator := Set new.
-	aMixinCollection do: [ :mixin | 
-		children := (OntoUMLModelQuery getDescendantsFor: mixin from: aModel) 
-			select: [ :entity | OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'Sortal' ].
-		children do: [ :child | (accumulator includes: child) ifTrue: [ ^ true. ] ifFalse: [ accumulator add: child. ]. ]. ].	
-	^ false.
+	^ self hasAncestorOverlapIn: (aMediatedEnds collect: [ :association | OntoUMLModelQuery getSourceFrom: association ])
 ]
 
 { #category : 'verification' }
 OPOntoUMLPartOverAntipatternRule >> checkUpperMultiplicityFor: aPartWholeEnds [
-	^ (aPartWholeEnds collect: [ :association | association memberEnds second upper = '*'
-			ifTrue: [ Float infinity ]
-			ifFalse: [ association memberEnds second upper ]]) sumNumbers >= 2.
-	
+
+	^ (self totalUpperMultiplicityOf: (aPartWholeEnds collect: [ :association | association memberEnds second ])) >= 2
 ]
 
 { #category : 'verification' }

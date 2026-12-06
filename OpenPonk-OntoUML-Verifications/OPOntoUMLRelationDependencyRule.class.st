@@ -25,28 +25,6 @@ OPOntoUMLRelationDependencyRule class >> verifiedStereotypes [
 ]
 
 { #category : 'verification' }
-OPOntoUMLRelationDependencyRule >> fulfillsRelationalDependency: aRelation [
-
-	| sourceLowerBound targetLowerBound |
-	sourceLowerBound := (OntoUMLModelQuery getSourceEndFrom: aRelation) lower.
-	targetLowerBound := (OntoUMLModelQuery getTargetEndFrom: aRelation) lower.
-	^ sourceLowerBound >= 1 and: [ targetLowerBound >= 1 ]
-]
-
-{ #category : 'verification' }
-OPOntoUMLRelationDependencyRule >> isMandatoryRelationConnectedTo: aObjectCollection withModel: aVerifiedModel [
-	| relations |
-	"Get all relations connected to one or more objects from aObjectCollection."
-	relations := OntoUMLModelQuery getAssociationsFrom: aVerifiedModel
-		filterBy: [ :association |
-			({OntoUMLMediation. OntoUMLMaterial. OntoUMLComponentOf. OntoUMLMemberOf. OntoUMLSubCollectionOf.}
-				includes: (self class getStereotype: association) class)
-					and: [ association memberEnds anySatisfy: [ :end | aObjectCollection includes: end type ]. ]. ].
-	"Filter out all relations that don't fulfill relation dependecy."	
-	^ relations anySatisfy: [ :relation | self fulfillsRelationalDependency: relation ].
-]
-
-{ #category : 'verification' }
 OPOntoUMLRelationDependencyRule >> putRoleAndItsPredecessors: aRole intoSet: aSet [
 	aSet add: aRole.
 	aRole generalizations ifEmpty: [ ^ self. ].
