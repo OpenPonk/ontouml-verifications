@@ -124,13 +124,9 @@ OPOntoUMLRelationSourceRule class >> validSourcesForSubQuantityOf [
 ]
 
 { #category : 'verification' }
-OPOntoUMLRelationSourceRule >> getErrorMessageFor: aEnd withAssociation: aAssociation [
+OPOntoUMLRelationSourceRule >> endRoleName [
 
-	| endStereotypeName associationStereotypeName |
-	endStereotypeName := (self class getStereotypeClass: aEnd) name.
-	associationStereotypeName := (self class getStereotypeClass: aAssociation) name.
-	^ self errorFor: aAssociation text: (String streamContents: [ :stream |
-			   stream << endStereotypeName << ' cannot be source of ' << associationStereotypeName << ' association' ])
+	^ 'source'
 ]
 
 { #category : 'verification' }

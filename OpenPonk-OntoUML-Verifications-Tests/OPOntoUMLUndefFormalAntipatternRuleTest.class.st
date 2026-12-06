@@ -25,6 +25,35 @@ OPOntoUMLUndefFormalAntipatternRuleTest >> getVerifiedStereotypes [
 ]
 
 { #category : 'tests' }
+OPOntoUMLUndefFormalAntipatternRuleTest >> testAssociationEndpointDoesNotCrashAndReportsWarning [
+
+	| firstKind secondKind material formalToAssociation formalFromAssociation model forwardMessages reverseMessages |
+	firstKind := self createClass: 'FirstKind' withStereotype: OntoUMLKind.
+	firstKind ownedAttributes: { OPUMLProperty new }.
+	secondKind := self createClass: 'SecondKind' withStereotype: OntoUMLKind.
+	material := self createAssociationFrom: firstKind to: secondKind with: OntoUMLMaterial new.
+	formalToAssociation := self createAssociationFrom: firstKind to: material with: OntoUMLDomainFormal new.
+	formalFromAssociation := self createAssociationFrom: material to: firstKind with: OntoUMLDomainFormal new.
+	model := {
+		         firstKind.
+		         secondKind.
+		         material.
+		         formalToAssociation.
+		         formalFromAssociation }.
+	self deny: (self getTestedClass new attributesExistFor: material) description: 'Association must report no owned attributes'.
+
+	forwardMessages := self getTestedClass validate: formalToAssociation inModel: model.
+	self assert: forwardMessages size equals: 1.
+	self assert: forwardMessages first class identicalTo: OPValidationWarning.
+	self assert: forwardMessages first objectReference identicalTo: formalToAssociation.
+
+	reverseMessages := self getTestedClass validate: formalFromAssociation inModel: model.
+	self assert: reverseMessages size equals: 1.
+	self assert: reverseMessages first class identicalTo: OPValidationWarning.
+	self assert: reverseMessages first objectReference identicalTo: formalFromAssociation
+]
+
+{ #category : 'tests' }
 OPOntoUMLUndefFormalAntipatternRuleTest >> testAttributesExistFor [
 
 	| kind |

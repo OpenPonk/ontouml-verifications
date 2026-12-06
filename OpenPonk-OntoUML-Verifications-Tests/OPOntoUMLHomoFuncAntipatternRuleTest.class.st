@@ -25,6 +25,26 @@ OPOntoUMLHomoFuncAntipatternRuleTest >> getVerifiedStereotypes [
 ]
 
 { #category : 'tests' }
+OPOntoUMLHomoFuncAntipatternRuleTest >> testAssociationWholeIsNotFunctionalComplexAndDoesNotCrash [
+
+	| firstKind secondKind material componentOf model |
+	firstKind := self createClass: 'FirstKind' withStereotype: OntoUMLKind.
+	secondKind := self createClass: 'SecondKind' withStereotype: OntoUMLKind.
+	material := self createAssociationFrom: firstKind to: secondKind with: OntoUMLMaterial new.
+	componentOf := self createAssociationFrom: material to: firstKind with: OntoUMLComponentOf new.
+	componentOf memberEnds second lowerValue: (OPUMLLiteralInteger new value: 2).
+	model := {
+		         firstKind.
+		         secondKind.
+		         material.
+		         componentOf }.
+	self
+		deny: (self getTestedClass new isFunctionalComplex: material in: model)
+		description: 'Association must not be recognized as a functional complex'.
+	self assertEmpty: (self getTestedClass validate: componentOf inModel: model)
+]
+
+{ #category : 'tests' }
 OPOntoUMLHomoFuncAntipatternRuleTest >> testCanVerify [
 	self canVerifyTest.
 ]
@@ -147,6 +167,27 @@ OPOntoUMLHomoFuncAntipatternRuleTest >> testIsFunctionalComplexIn [
 	self
 		deny: (testedClassInstance isFunctionalComplex: collective in: model)
 		description: 'Collective must not be recognized as functional complex'
+]
+
+{ #category : 'tests' }
+OPOntoUMLHomoFuncAntipatternRuleTest >> testUnnamedKindWholeDoesNotCrash [
+
+	| unnamedKind part componentOf model messages |
+	unnamedKind := OPUMLClass new
+		               applyStereotype: OntoUMLKind new;
+		               yourself.
+	part := self createClass: 'Part' withStereotype: OntoUMLKind.
+	componentOf := self createAssociationFrom: unnamedKind to: part with: OntoUMLComponentOf new.
+	componentOf memberEnds second lowerValue: (OPUMLLiteralInteger new value: 2).
+	model := {
+		         unnamedKind.
+		         part.
+		         componentOf }.
+	messages := self getTestedClass validate: componentOf inModel: model.
+	self assert: messages size equals: 1.
+	self assert: messages first class identicalTo: OPValidationWarning.
+	self assert: messages first objectReference identicalTo: unnamedKind.
+	self assert: messages first messageText equals: 'Functional complex is composed from single unique type of part.'
 ]
 
 { #category : 'tests' }

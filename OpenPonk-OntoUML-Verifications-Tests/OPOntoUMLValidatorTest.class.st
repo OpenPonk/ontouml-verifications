@@ -56,6 +56,119 @@ OPOntoUMLValidatorTest >> testAllRulesForVerificationsAndAntipatterns [
 ]
 
 { #category : 'tests' }
+OPOntoUMLValidatorTest >> testAllRulesHandleInvalidAssociationEndpointRelationsWithoutCrashing [
+
+	| model kindA kindB relator plainClass material plainAssociation mediationToMaterial mediationToPlainAssoc formalToMaterial componentOfFromMaterial reversedDerivation derivationToPlainClass buildAssociation verifyResults antipatternResults |
+	buildAssociation := [ :source :target :stereotype :targetLower |
+		                    | association |
+		                    association := OPUMLAssociation new.
+		                    OPUMLProperty new
+			                    name: '';
+			                    lowerValue: (OPUMLLiteralInteger new value: 1);
+			                    upperValue: (OPUMLLiteralUnlimitedNatural new value: 1);
+			                    owningAssociation: association;
+			                    type: source.
+		                    OPUMLProperty new
+			                    name: '';
+			                    lowerValue: (OPUMLLiteralInteger new value: targetLower);
+			                    upperValue: (OPUMLLiteralUnlimitedNatural new value: targetLower);
+			                    owningAssociation: association;
+			                    type: target.
+		                    stereotype ifNotNil: [ association applyStereotype: stereotype ].
+		                    association ].
+	kindA := OPUMLClass new
+		         name: 'KindA';
+		         applyStereotype: OntoUMLKind new;
+		         yourself.
+	kindB := OPUMLClass new
+		         name: 'KindB';
+		         applyStereotype: OntoUMLKind new;
+		         yourself.
+	relator := OPUMLClass new
+		           name: 'Relator';
+		           applyStereotype: OntoUMLRelator new;
+		           yourself.
+	plainClass := OPUMLClass new name: 'PlainClass'.
+	material := buildAssociation valueWithArguments: {
+			            kindA.
+			            kindB.
+			            OntoUMLMaterial new.
+			            1 }.
+	plainAssociation := buildAssociation valueWithArguments: {
+			                    kindA.
+			                    kindB.
+			                    nil.
+			                    1 }.
+	mediationToMaterial := buildAssociation valueWithArguments: {
+			                       relator.
+			                       material.
+			                       OntoUMLMediation new.
+			                       1 }.
+	mediationToPlainAssoc := buildAssociation valueWithArguments: {
+			                         relator.
+			                         plainAssociation.
+			                         OntoUMLMediation new.
+			                         1 }.
+	formalToMaterial := buildAssociation valueWithArguments: {
+			                    kindA.
+			                    material.
+			                    OntoUMLDomainFormal new.
+			                    1 }.
+	componentOfFromMaterial := buildAssociation valueWithArguments: {
+			                           material.
+			                           kindA.
+			                           OntoUMLComponentOf new.
+			                           2 }.
+	reversedDerivation := buildAssociation valueWithArguments: {
+			                      material.
+			                      relator.
+			                      OntoUMLDerivation new.
+			                      1 }.
+	derivationToPlainClass := buildAssociation valueWithArguments: {
+			                          relator.
+			                          plainClass.
+			                          OntoUMLDerivation new.
+			                          1 }.
+	model := OPUMLPackage new.
+	model packagedElements addAll: {
+			kindA.
+			kindB.
+			relator.
+			plainClass.
+			material.
+			plainAssociation.
+			mediationToMaterial.
+			mediationToPlainAssoc.
+			formalToMaterial.
+			componentOfFromMaterial.
+			reversedDerivation.
+			derivationToPlainClass }.
+	verifyResults := OPOntoUMLValidator forVerifications validate: model.
+	antipatternResults := OPOntoUMLValidator forAntipatterns validate: model.
+	self
+		assert: (verifyResults hasErrorsFor: mediationToMaterial)
+		description: 'Mediation targeting Material must produce verification error'.
+	self
+		assert: (verifyResults hasErrorsFor: mediationToPlainAssoc)
+		description: 'Mediation targeting unstereotyped Association must produce verification error'.
+	self
+		assert: (verifyResults hasErrorsFor: formalToMaterial)
+		description: 'DomainFormal targeting Material must produce verification error'.
+	self
+		assert: (verifyResults hasErrorsFor: componentOfFromMaterial)
+		description: 'ComponentOf sourced from Material must produce verification error'.
+	self assert: (verifyResults hasErrorsFor: reversedDerivation) description: 'Reversed Derivation must produce verification error'.
+	self
+		assert: (verifyResults hasErrorsFor: derivationToPlainClass)
+		description: 'Derivation targeting unstereotyped Class must produce verification error'.
+	self
+		assert: (antipatternResults hasWarningsFor: formalToMaterial)
+		description: 'DomainFormal targeting Material must report UndefFormal warning without crashing'.
+	self assertEmpty: (antipatternResults messages select: [ :each |
+			 each objectReference == material and: [ each rule class == OPOntoUMLHomoFuncAntipatternRule ] ])
+]
+
+{ #category : 'tests' }
 OPOntoUMLValidatorTest >> testExampleBloodDonationPassesVerificationsAndAntipatterns [
 
 	| model verifyResults antipatternResults classStereotypes associationStereotypes |
@@ -164,6 +277,74 @@ OPOntoUMLValidatorTest >> testSpecSettingsPresentersToggleVerificationsAndAntipa
 	self deny: OPOntoUMLImpAbsAntipatternRule isEnabled description: 'Toggling Spec antipattern presenter should disable rule'.
 	antipatternPresenter value: true.
 	self assert: OPOntoUMLImpAbsAntipatternRule isEnabled description: 'Toggling Spec antipattern presenter should re-enable rule'
+]
+
+{ #category : 'tests' }
+OPOntoUMLValidatorTest >> testValidRelatorModelWithDerivationPassesVerificationsAndAntipatterns [
+
+	| model generalA generalB roleA roleB relator mediationA mediationB material derivation buildAssociation verifyResults antipatternResults |
+	buildAssociation := [ :source :target :stereotype |
+		                    | association |
+		                    association := OPUMLAssociation new.
+		                    OPUMLProperty new
+			                    name: '';
+			                    lowerValue: (OPUMLLiteralInteger new value: 1);
+			                    upperValue: (OPUMLLiteralUnlimitedNatural new value: 1);
+			                    owningAssociation: association;
+			                    type: source.
+		                    OPUMLProperty new
+			                    name: '';
+			                    lowerValue: (OPUMLLiteralInteger new value: 1);
+			                    upperValue: (OPUMLLiteralUnlimitedNatural new value: 1);
+			                    owningAssociation: association;
+			                    type: target.
+		                    association applyStereotype: stereotype.
+		                    association ].
+	generalA := OPUMLClass new
+		            name: 'GeneralA';
+		            applyStereotype: OntoUMLKind new;
+		            yourself.
+	generalB := OPUMLClass new
+		            name: 'GeneralB';
+		            applyStereotype: OntoUMLKind new;
+		            yourself.
+	roleA := OPUMLClass new
+		         name: 'RoleA';
+		         applyStereotype: OntoUMLRole new;
+		         yourself.
+	roleB := OPUMLClass new
+		         name: 'RoleB';
+		         applyStereotype: OntoUMLRole new;
+		         yourself.
+	relator := OPUMLClass new
+		           name: 'Relator';
+		           applyStereotype: OntoUMLRelator new;
+		           yourself.
+	OPUMLGeneralization new
+		general: generalA;
+		specific: roleA.
+	OPUMLGeneralization new
+		general: generalB;
+		specific: roleB.
+	mediationA := buildAssociation value: relator value: roleA value: OntoUMLMediation new.
+	mediationB := buildAssociation value: relator value: roleB value: OntoUMLMediation new.
+	material := buildAssociation value: roleA value: roleB value: OntoUMLMaterial new.
+	derivation := buildAssociation value: relator value: material value: OntoUMLDerivation new.
+	model := OPUMLPackage new.
+	model packagedElements addAll: {
+			generalA.
+			generalB.
+			roleA.
+			roleB.
+			relator.
+			mediationA.
+			mediationB.
+			material.
+			derivation }.
+	verifyResults := OPOntoUMLValidator forVerifications validate: model.
+	antipatternResults := OPOntoUMLValidator forAntipatterns validate: model.
+	self assertEmpty: verifyResults messages.
+	self assertEmpty: antipatternResults messages
 ]
 
 { #category : 'tests' }

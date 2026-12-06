@@ -124,13 +124,9 @@ OPOntoUMLRelationTargetRule class >> validTargetsForSubQuantityOf [
 ]
 
 { #category : 'verification' }
-OPOntoUMLRelationTargetRule >> getErrorMessageFor: aEnd withAssociation: aAssociation [
+OPOntoUMLRelationTargetRule >> endRoleName [
 
-	| endStereotypeName associationStereotypeName |
-	endStereotypeName := (self class getStereotypeClass: aEnd) name.
-	associationStereotypeName := (self class getStereotypeClass: aAssociation) name.
-	^ self errorFor: aAssociation text: (String streamContents: [ :stream |
-			   stream << endStereotypeName << ' cannot be target of ' << associationStereotypeName << ' association' ])
+	^ 'target'
 ]
 
 { #category : 'verification' }

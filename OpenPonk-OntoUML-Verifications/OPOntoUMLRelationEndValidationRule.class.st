@@ -16,6 +16,18 @@ OPOntoUMLRelationEndValidationRule class >> isAbstract [
 ]
 
 { #category : 'verification' }
+OPOntoUMLRelationEndValidationRule >> endDisplayNameFor: anEnd [
+
+	^ (self class getStereotypeClass: anEnd) ifNil: [ anEnd umlClassName ] ifNotNil: [ :stereotypeClass | stereotypeClass name ]
+]
+
+{ #category : 'verification' }
+OPOntoUMLRelationEndValidationRule >> endRoleName [
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'verification' }
 OPOntoUMLRelationEndValidationRule >> getDirectParentsOf: aChild fromModel: aModel [
 
 	^ (aModel select: [ :element | element class = OPUMLGeneralization ])
@@ -25,7 +37,17 @@ OPOntoUMLRelationEndValidationRule >> getDirectParentsOf: aChild fromModel: aMod
 
 { #category : 'verification' }
 OPOntoUMLRelationEndValidationRule >> getErrorMessageFor: aEnd withAssociation: aAssociation [
-	^ self subclassResponsibility.
+
+	| endName associationStereotypeName |
+	endName := self endDisplayNameFor: aEnd.
+	associationStereotypeName := (self class getStereotypeClass: aAssociation) name.
+	^ self errorFor: aAssociation text: (String streamContents: [ :stream |
+				   stream nextPutAll: endName.
+				   stream nextPutAll: ' cannot be '.
+				   stream nextPutAll: self endRoleName.
+				   stream nextPutAll: ' of '.
+				   stream nextPutAll: associationStereotypeName.
+				   stream nextPutAll: ' association' ])
 ]
 
 { #category : 'verification' }
@@ -53,9 +75,19 @@ OPOntoUMLRelationEndValidationRule >> getVerifiedEnd: aVerifiedAssociation [
 ]
 
 { #category : 'verification' }
+OPOntoUMLRelationEndValidationRule >> isEndTypeCompatible: anEnd withAssociationStereotype: anAssociationStereotype [
+
+	| validStereotypes allowsAssociation |
+	validStereotypes := self validStereotypesForEnd at: anAssociationStereotype class.
+	allowsAssociation := validStereotypes anySatisfy: [ :each | each canUnderstand: #base_Association ].
+	^ (anEnd oclIsKindOf: #Association) = allowsAssociation
+]
+
+{ #category : 'verification' }
 OPOntoUMLRelationEndValidationRule >> isEndValid: anEnd withModel: aModel withAssociationStereotype: anAssociationStereotype [
 
 	| endStereotype |
+	(self isEndTypeCompatible: anEnd withAssociationStereotype: anAssociationStereotype) ifFalse: [ ^ false ].
 	endStereotype := self class getStereotype: anEnd.
 	endStereotype ifNil: [ ^ true ].
 	((self validStereotypesForEnd at: anAssociationStereotype class) anySatisfy: [ :validStereotype |

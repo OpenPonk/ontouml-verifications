@@ -38,7 +38,8 @@ OPOntoUMLUndefFormalAntipatternRule class >> verifiedStereotypes [
 
 { #category : 'verification' }
 OPOntoUMLUndefFormalAntipatternRule >> attributesExistFor: aClass [
-	^ aClass ownedAttributes isNotNil and: aClass ownedAttributes isNotEmpty.
+
+	^ (aClass oclIsKindOf: #Class) and: [ aClass ownedAttributes isNotNil and: [ aClass ownedAttributes isNotEmpty ] ]
 ]
 
 { #category : 'verification' }

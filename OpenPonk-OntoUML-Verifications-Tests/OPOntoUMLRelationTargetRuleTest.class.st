@@ -25,6 +25,66 @@ OPOntoUMLRelationTargetRuleTest >> testCanVerify [
 ]
 
 { #category : 'tests' }
+OPOntoUMLRelationTargetRuleTest >> testDerivationWithInvalidTargets [
+
+	| kindA relator plainClass mediation derivationToKind derivationToMediation derivationToPlainClass model kindMessages mediationMessages plainClassMessages |
+	kindA := self createClass: 'KindA' withStereotype: OntoUMLKind.
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	plainClass := OPUMLClass new name: 'Plain'.
+	mediation := self createAssociationFrom: relator to: kindA with: OntoUMLMediation new.
+	derivationToKind := self createAssociationFrom: relator to: kindA with: OntoUMLDerivation new.
+	derivationToMediation := self createAssociationFrom: relator to: mediation with: OntoUMLDerivation new.
+	derivationToPlainClass := self createAssociationFrom: relator to: plainClass with: OntoUMLDerivation new.
+	model := {
+		         kindA.
+		         relator.
+		         plainClass.
+		         mediation.
+		         derivationToKind.
+		         derivationToMediation.
+		         derivationToPlainClass }.
+	kindMessages := OPOntoUMLRelationTargetRule validate: derivationToKind inModel: model.
+	self assert: kindMessages size equals: 1.
+	self assert: kindMessages first class identicalTo: OPValidationError.
+	self assert: kindMessages first objectReference identicalTo: derivationToKind.
+	self assert: kindMessages first messageText equals: 'OntoUMLKind cannot be target of OntoUMLDerivation association'.
+	self
+		assert: kindMessages first documentationReference
+		equals: 'https://ontouml.readthedocs.io/en/latest/relationships/derivation/index.html'.
+
+	mediationMessages := OPOntoUMLRelationTargetRule validate: derivationToMediation inModel: model.
+	self assert: mediationMessages size equals: 1.
+	self assert: mediationMessages first messageText equals: 'OntoUMLMediation cannot be target of OntoUMLDerivation association'.
+
+	plainClassMessages := OPOntoUMLRelationTargetRule validate: derivationToPlainClass inModel: model.
+	self assert: plainClassMessages size equals: 1.
+	self assert: plainClassMessages first messageText equals: 'Class cannot be target of OntoUMLDerivation association'
+]
+
+{ #category : 'tests' }
+OPOntoUMLRelationTargetRuleTest >> testDerivationWithValidMaterialAndUnstereotypedAssociationTarget [
+
+	| kindA kindB relator material plainAssociation derivationToMaterial derivationToPlainAssoc model |
+	kindA := self createClass: 'KindA' withStereotype: OntoUMLKind.
+	kindB := self createClass: 'KindB' withStereotype: OntoUMLKind.
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	material := self createAssociationFrom: kindA to: kindB with: OntoUMLMaterial new.
+	plainAssociation := self createAssociationFrom: kindA to: kindB.
+	derivationToMaterial := self createAssociationFrom: relator to: material with: OntoUMLDerivation new.
+	derivationToPlainAssoc := self createAssociationFrom: relator to: plainAssociation with: OntoUMLDerivation new.
+	model := {
+		         kindA.
+		         kindB.
+		         relator.
+		         material.
+		         plainAssociation.
+		         derivationToMaterial.
+		         derivationToPlainAssoc }.
+	self assertEmpty: (OPOntoUMLRelationTargetRule validate: derivationToMaterial inModel: model).
+	self assertEmpty: (OPOntoUMLRelationTargetRule validate: derivationToPlainAssoc inModel: model)
+]
+
+{ #category : 'tests' }
 OPOntoUMLRelationTargetRuleTest >> testInvalidModel [
 
 	| mode quality association model result message |
@@ -49,6 +109,47 @@ OPOntoUMLRelationTargetRuleTest >> testInvalidModel [
 	self
 		assert: message documentationReference
 		equals: 'https://ontouml.readthedocs.io/en/latest/relationships/aggregations/containment/index.html'
+]
+
+{ #category : 'tests' }
+OPOntoUMLRelationTargetRuleTest >> testNonDerivationTargetingAssociationIsInvalid [
+
+	| kindA kindB relator material plainAssociation mediationToMaterial materialToMaterial formalToMaterial mediationToPlainAssoc model messages |
+	kindA := self createClass: 'KindA' withStereotype: OntoUMLKind.
+	kindB := self createClass: 'KindB' withStereotype: OntoUMLKind.
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	material := self createAssociationFrom: kindA to: kindB with: OntoUMLMaterial new.
+	plainAssociation := self createAssociationFrom: kindA to: kindB.
+	mediationToMaterial := self createAssociationFrom: relator to: material with: OntoUMLMediation new.
+	materialToMaterial := self createAssociationFrom: kindA to: material with: OntoUMLMaterial new.
+	formalToMaterial := self createAssociationFrom: kindA to: material with: OntoUMLDomainFormal new.
+	mediationToPlainAssoc := self createAssociationFrom: relator to: plainAssociation with: OntoUMLMediation new.
+	model := {
+		         kindA.
+		         kindB.
+		         relator.
+		         material.
+		         plainAssociation.
+		         mediationToMaterial.
+		         materialToMaterial.
+		         formalToMaterial.
+		         mediationToPlainAssoc }.
+
+	messages := OPOntoUMLRelationTargetRule validate: mediationToMaterial inModel: model.
+	self assert: messages size equals: 1.
+	self assert: messages first messageText equals: 'OntoUMLMaterial cannot be target of OntoUMLMediation association'.
+
+	messages := OPOntoUMLRelationTargetRule validate: materialToMaterial inModel: model.
+	self assert: messages size equals: 1.
+	self assert: messages first messageText equals: 'OntoUMLMaterial cannot be target of OntoUMLMaterial association'.
+
+	messages := OPOntoUMLRelationTargetRule validate: formalToMaterial inModel: model.
+	self assert: messages size equals: 1.
+	self assert: messages first messageText equals: 'OntoUMLMaterial cannot be target of OntoUMLDomainFormal association'.
+
+	messages := OPOntoUMLRelationTargetRule validate: mediationToPlainAssoc inModel: model.
+	self assert: messages size equals: 1.
+	self assert: messages first messageText equals: 'Association cannot be target of OntoUMLMediation association'
 ]
 
 { #category : 'tests' }

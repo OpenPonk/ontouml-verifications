@@ -249,6 +249,26 @@ OPOntoUMLBinOverAntipatternRuleTest >> testInvalidModelForTargetSpecializingSour
 ]
 
 { #category : 'tests' }
+OPOntoUMLBinOverAntipatternRuleTest >> testUnnamedAssociationSelfLoopDoesNotCrash [
+
+	| firstKind secondKind material selfAssociation model messages |
+	firstKind := self createClass: 'FirstKind' withStereotype: OntoUMLKind.
+	secondKind := self createClass: 'SecondKind' withStereotype: OntoUMLKind.
+	material := self createAssociationFrom: firstKind to: secondKind with: OntoUMLMaterial new.
+	selfAssociation := self createAssociationFrom: material to: material.
+	model := {
+		         firstKind.
+		         secondKind.
+		         material.
+		         selfAssociation }.
+	messages := self getTestedClass validate: selfAssociation inModel: model.
+	self assert: messages size equals: 1.
+	self assert: messages first class identicalTo: OPValidationWarning.
+	self assert: messages first objectReference identicalTo: selfAssociation.
+	self assert: messages first messageText equals: 'Both ends of the -> association can be represented by the same individual'
+]
+
+{ #category : 'tests' }
 OPOntoUMLBinOverAntipatternRuleTest >> testValidModel [
 
 	| kind secondKind association model result |

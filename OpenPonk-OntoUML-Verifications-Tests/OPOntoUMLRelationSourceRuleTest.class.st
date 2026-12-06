@@ -25,6 +25,70 @@ OPOntoUMLRelationSourceRuleTest >> testCanVerify [
 ]
 
 { #category : 'tests' }
+OPOntoUMLRelationSourceRuleTest >> testDerivationWithInvalidSources [
+
+	| kindA kindB relator material plainAssociation kindDerivation reversedDerivation plainAssocDerivation model kindMessages reversedMessages plainAssocMessages |
+	kindA := self createClass: 'KindA' withStereotype: OntoUMLKind.
+	kindB := self createClass: 'KindB' withStereotype: OntoUMLKind.
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	material := self createAssociationFrom: kindA to: kindB with: OntoUMLMaterial new.
+	plainAssociation := self createAssociationFrom: kindA to: kindB.
+	kindDerivation := self createAssociationFrom: kindA to: material with: OntoUMLDerivation new.
+	reversedDerivation := self createAssociationFrom: material to: relator with: OntoUMLDerivation new.
+	plainAssocDerivation := self createAssociationFrom: plainAssociation to: material with: OntoUMLDerivation new.
+	model := {
+		         kindA.
+		         kindB.
+		         relator.
+		         material.
+		         plainAssociation.
+		         kindDerivation.
+		         reversedDerivation.
+		         plainAssocDerivation }.
+	kindMessages := OPOntoUMLRelationSourceRule validate: kindDerivation inModel: model.
+	self assert: kindMessages size equals: 1.
+	self assert: kindMessages first class identicalTo: OPValidationError.
+	self assert: kindMessages first objectReference identicalTo: kindDerivation.
+	self assert: kindMessages first messageText equals: 'OntoUMLKind cannot be source of OntoUMLDerivation association'.
+	self
+		assert: kindMessages first documentationReference
+		equals: 'https://ontouml.readthedocs.io/en/latest/relationships/derivation/index.html'.
+
+	reversedMessages := OPOntoUMLRelationSourceRule validate: reversedDerivation inModel: model.
+	self assert: reversedMessages size equals: 1.
+	self assert: reversedMessages first messageText equals: 'OntoUMLMaterial cannot be source of OntoUMLDerivation association'.
+
+	plainAssocMessages := OPOntoUMLRelationSourceRule validate: plainAssocDerivation inModel: model.
+	self assert: plainAssocMessages size equals: 1.
+	self assert: plainAssocMessages first messageText equals: 'Association cannot be source of OntoUMLDerivation association'
+]
+
+{ #category : 'tests' }
+OPOntoUMLRelationSourceRuleTest >> testDerivationWithValidRelatorAndSubKindSource [
+
+	| kindA kindB relator subRelator generalization material directDerivation subKindDerivation model |
+	kindA := self createClass: 'KindA' withStereotype: OntoUMLKind.
+	kindB := self createClass: 'KindB' withStereotype: OntoUMLKind.
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	subRelator := self createClass: 'SubRelator' withStereotype: OntoUMLSubKind.
+	generalization := self createGeneralizationFor: relator withSpecific: subRelator.
+	material := self createAssociationFrom: kindA to: kindB with: OntoUMLMaterial new.
+	directDerivation := self createAssociationFrom: relator to: material with: OntoUMLDerivation new.
+	subKindDerivation := self createAssociationFrom: subRelator to: material with: OntoUMLDerivation new.
+	model := {
+		         kindA.
+		         kindB.
+		         relator.
+		         subRelator.
+		         generalization.
+		         material.
+		         directDerivation.
+		         subKindDerivation }.
+	self assertEmpty: (OPOntoUMLRelationSourceRule validate: directDerivation inModel: model).
+	self assertEmpty: (OPOntoUMLRelationSourceRule validate: subKindDerivation inModel: model)
+]
+
+{ #category : 'tests' }
 OPOntoUMLRelationSourceRuleTest >> testInvalidModel [
 
 	| collective quality association model result message |
@@ -49,6 +113,26 @@ OPOntoUMLRelationSourceRuleTest >> testInvalidModel [
 	self
 		assert: message documentationReference
 		equals: 'https://ontouml.readthedocs.io/en/latest/relationships/aggregations/memberOf/index.html'
+]
+
+{ #category : 'tests' }
+OPOntoUMLRelationSourceRuleTest >> testNonDerivationWithUnstereotypedAssociationSourceIsInvalid [
+
+	| kindA kindB plainAssociation mediation model messages |
+	kindA := self createClass: 'KindA' withStereotype: OntoUMLKind.
+	kindB := self createClass: 'KindB' withStereotype: OntoUMLKind.
+	plainAssociation := self createAssociationFrom: kindA to: kindB.
+	mediation := self createAssociationFrom: plainAssociation to: kindA with: OntoUMLMediation new.
+	model := {
+		         kindA.
+		         kindB.
+		         plainAssociation.
+		         mediation }.
+	messages := OPOntoUMLRelationSourceRule validate: mediation inModel: model.
+	self assert: messages size equals: 1.
+	self assert: messages first class identicalTo: OPValidationError.
+	self assert: messages first objectReference identicalTo: mediation.
+	self assert: messages first messageText equals: 'Association cannot be source of OntoUMLMediation association'
 ]
 
 { #category : 'tests' }

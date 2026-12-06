@@ -171,7 +171,11 @@ OPOntoUMLBinOverAntipatternRule >> validateObject: aVerifiedAssociation inModel:
 	target := OntoUMLModelQuery getTargetFrom: aVerifiedAssociation.
 	(self checkBinOverFor: source and: target from: aVerifiedModel) ifTrue: [
 			^ { (self warningFor: aVerifiedAssociation text: (String streamContents: [ :stream |
-						    stream << 'Both ends of the ' << (OntoUMLModelQuery getAssociationName: aVerifiedAssociation)
-						    << ' association can be represented by the same individual: ' << source name ])) } ].
+						    stream nextPutAll: 'Both ends of the '.
+						    stream nextPutAll: (OntoUMLModelQuery getAssociationName: aVerifiedAssociation).
+						    stream nextPutAll: ' association can be represented by the same individual'.
+						    source name ifNotNil: [ :sourceName |
+								    stream nextPutAll: ': '.
+								    stream nextPutAll: sourceName ] ])) } ].
 	^ {  }
 ]

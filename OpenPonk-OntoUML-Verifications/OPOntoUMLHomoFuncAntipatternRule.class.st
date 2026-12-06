@@ -49,17 +49,21 @@ OPOntoUMLHomoFuncAntipatternRule >> hasKindAsAncestor: aElement [
 
 { #category : 'testing' }
 OPOntoUMLHomoFuncAntipatternRule >> isFunctionalComplex: aElement in: aModel [
-	| stereotype | 
-	stereotype := (OntoUMLModelQuery getStereotype: aElement).
+
+	| stereotype |
+	(aElement oclIsKindOf: #Class) ifFalse: [ ^ false ].
+	stereotype := OntoUMLModelQuery getStereotype: aElement.
 	"if aElement stereotype = kind -> return true"
-	stereotype class = OntoUMLKind ifTrue: [ ^ true. ].
+	stereotype class = OntoUMLKind ifTrue: [ ^ true ].
 	"if aElement stereotype is either subkind, role or phase, and it has kind as direct or indirect parent -> return true"
-	({ OntoUMLSubKind. OntoUMLRole. OntoUMLPhase. } includes: stereotype class)
-		ifTrue: [ ^ self hasKindAsAncestor: aElement ].
-	"if aElement stereotype is non-sortal and all its sortal children fullfil previous two conditions -> return true"
-	^ ((OntoUMLModelQuery is: stereotype oclKindOf: 'Sortal') not) 
-		and: ((OntoUMLModelQuery getDescendantsFor: aElement from: aModel) 
-			allSatisfy: [ :child | self isFunctionalComplex: child in: aModel. ] ).
+	({
+		 OntoUMLSubKind.
+		 OntoUMLRole.
+		 OntoUMLPhase } includes: stereotype class) ifTrue: [ ^ self hasKindAsAncestor: aElement ].
+	"if aElement stereotype is non-sortal and all its sortal children fulfill previous two conditions -> return true"
+	^ (OntoUMLModelQuery is: stereotype oclKindOf: 'Sortal') not and: [
+		  (OntoUMLModelQuery getDescendantsFor: aElement from: aModel) allSatisfy: [ :child |
+			  self isFunctionalComplex: child in: aModel ] ]
 ]
 
 { #category : 'validating' }
@@ -80,7 +84,9 @@ OPOntoUMLHomoFuncAntipatternRule >> validateObject: aVerifiedAssociation inModel
 			 (wholeAncestorsAndDescendants includes: componentOf memberEnds first type) and: [
 				 componentOf memberEnds second type ~= partEnd type ] ]) ifTrue: [ ^ {  } ].
 	^ { (self warningFor: whole text: (String streamContents: [ :stream |
-				    stream << 'Functional complex '.
-				    stream << whole name.
-				    stream << ' is composed from single unique type of part.' ])) }
+				    stream nextPutAll: 'Functional complex '.
+				    whole name ifNotNil: [ :wholeName |
+						    stream nextPutAll: wholeName.
+						    stream nextPut: Character space ].
+				    stream nextPutAll: 'is composed from single unique type of part.' ])) }
 ]
