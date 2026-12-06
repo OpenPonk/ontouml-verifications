@@ -200,6 +200,7 @@ OPOntoUMLValidatorTest >> testExampleBloodDonationPassesVerificationsAndAntipatt
 	self assertCollection: associationStereotypes includesAll: {
 			OntoUMLMediation.
 			OntoUMLMaterial.
+			OntoUMLDerivation.
 			OntoUMLCharacterization.
 			OntoUMLMemberOf.
 			OntoUMLSubCollectionOf.
