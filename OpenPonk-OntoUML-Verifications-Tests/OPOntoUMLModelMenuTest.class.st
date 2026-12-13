@@ -89,13 +89,13 @@ OPOntoUMLModelMenuTest >> testExecuteDetectAntiPatternsCommand [
 		verifyCommand readParametersFromContext: toolContext.
 		verifyCommand prepareFullExecutionInContext: toolContext.
 		verifyGui := verifyCommand execute.
-		self assert: elementController roassalShape borderColor equals: Color red.
+		self assert: elementController roassalShape borderColor equals: OPDiagramTheme current errorColor.
 		detectCommand := OPOntoUMLDetectAntiPatternsCommand new.
 		detectCommand readParametersFromContext: toolContext.
 		detectCommand prepareFullExecutionInContext: toolContext.
 		detectGui := detectCommand execute.
 		self assert: detectGui identicalTo: verifyGui.
-		self assert: elementController roassalShape borderColor equals: Color black.
+		self assert: elementController roassalShape borderColor equals: elementController diagramElement renderedStrokeColor.
 		self assert: elementController diagramElement strokeColor equals: Color black ] ensure: [
 			OPValidationRegistry default closeAll.
 			self closeWindowsOpenedAfter: windowsBefore ]
@@ -114,12 +114,12 @@ OPOntoUMLModelMenuTest >> testExecuteRemoveHighlightsCommand [
 		verifyCommand readParametersFromContext: toolContext.
 		verifyCommand prepareFullExecutionInContext: toolContext.
 		verifyCommand execute.
-		self assert: elementController roassalShape borderColor equals: Color red.
+		self assert: elementController roassalShape borderColor equals: OPDiagramTheme current errorColor.
 		removeCommand := OPOntoUMLRemoveHighlightsCommand new.
 		removeCommand readParametersFromContext: toolContext.
 		removeCommand prepareFullExecutionInContext: toolContext.
 		removeCommand execute.
-		self assert: elementController roassalShape borderColor equals: Color black.
+		self assert: elementController roassalShape borderColor equals: elementController diagramElement renderedStrokeColor.
 		self assert: elementController diagramElement strokeColor equals: Color black ] ensure: [
 			OPValidationRegistry default closeAll.
 			self closeWindowsOpenedAfter: windowsBefore ]
@@ -139,7 +139,7 @@ OPOntoUMLModelMenuTest >> testExecuteVerifyModelCommand [
 		command prepareFullExecutionInContext: toolContext.
 		validationGui := command execute.
 		self assert: validationGui class identicalTo: OPValidationResultsGUI.
-		self assert: elementController roassalShape borderColor equals: Color red.
+		self assert: elementController roassalShape borderColor equals: OPDiagramTheme current errorColor.
 		self assert: elementController diagramElement strokeColor equals: Color black ] ensure: [
 			OPValidationRegistry default closeAll.
 			self closeWindowsOpenedAfter: windowsBefore ]
