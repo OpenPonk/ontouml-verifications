@@ -80,6 +80,28 @@ OPOntoUMLRelatorMediationDependencyRuleTest >> testInvalidModelWithoutAnyMediati
 ]
 
 { #category : 'tests' }
+OPOntoUMLRelatorMediationDependencyRuleTest >> testSelfMediationComputesLowerBoundWithoutCrashing [
+
+	| relator selfMediation model invalidMessages validMessages |
+	relator := self createClass: 'Contract' withStereotype: OntoUMLRelator.
+	selfMediation := self createAssociationFrom: relator to: relator.
+	selfMediation applyStereotype: OntoUMLMediation new.
+	model := {
+		         relator.
+		         selfMediation }.
+
+	self assert: (self getTestedClass new getUpperBoundMultiplicityOf: selfMediation for: relator) equals: 1.
+	invalidMessages := self getTestedClass validate: relator inModel: model.
+	self assert: invalidMessages size equals: 1.
+	self assert: invalidMessages anyOne class identicalTo: OPValidationError.
+
+	selfMediation memberEnds second lowerValue value: 2.
+	self assert: (self getTestedClass new getUpperBoundMultiplicityOf: selfMediation for: relator) equals: 2.
+	validMessages := self getTestedClass validate: relator inModel: model.
+	self assertEmpty: validMessages
+]
+
+{ #category : 'tests' }
 OPOntoUMLRelatorMediationDependencyRuleTest >> testValidModel [
 
 	| relator association kind secondAssociation secondKind model result |

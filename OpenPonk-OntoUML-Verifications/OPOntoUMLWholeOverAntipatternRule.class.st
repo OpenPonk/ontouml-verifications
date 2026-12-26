@@ -25,7 +25,18 @@ OPOntoUMLWholeOverAntipatternRule class >> targetClass [
 
 { #category : 'constants' }
 OPOntoUMLWholeOverAntipatternRule class >> verifiedStereotypes [
-	^ { OntoUMLKind. OntoUMLCollective. OntoUMLQuantity. OntoUMLSubKind. OntoUMLPhase. OntoUMLRole. OntoUMLRoleMixin. OntoUMLCategory. OntoUMLMixin. }.
+
+	^ {
+		  OntoUMLKind.
+		  OntoUMLCollective.
+		  OntoUMLQuantity.
+		  OntoUMLSubKind.
+		  OntoUMLPhase.
+		  OntoUMLRole.
+		  OntoUMLRoleMixin.
+		  OntoUMLPhaseMixin.
+		  OntoUMLCategory.
+		  OntoUMLMixin }
 ]
 
 { #category : 'verification' }
@@ -68,6 +79,6 @@ OPOntoUMLWholeOverAntipatternRule >> validateObject: aVerifiedWhole inModel: aVe
 	((self checkUpperMultiplicityFor: partEnds) and: [ self checkForOverlap: partEnds inModel: aVerifiedModel ]) ifFalse: [ ^ {  } ].
 	^ { (self warningFor: aVerifiedWhole text: (String streamContents: [ :stream |
 				    stream << 'Whole '.
-				    stream << aVerifiedWhole name.
+				    stream << (self displayNameFor: aVerifiedWhole).
 				    stream << ' has multiple parts with possible overlap.' ])) }
 ]

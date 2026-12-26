@@ -9,6 +9,56 @@ Class {
 	#tag : 'Validators'
 }
 
+{ #category : 'private' }
+OPOntoUMLValidatorTest >> assertUnnamedWarningFor: aRuleClass target: aTarget inModel: aModelElements [
+
+	| messages |
+	messages := aRuleClass validate: aTarget inModel: aModelElements.
+	self assert: messages size equals: 1.
+	self
+		assert: (messages anyOne messageText includesSubstring: 'unnamed')
+		description: aRuleClass name , ' must format nil class name as unnamed'
+]
+
+{ #category : 'private' }
+OPOntoUMLValidatorTest >> newGeneralizationFrom: aGeneral to: aSpecific [
+
+	^ OPUMLGeneralization new
+		  general: aGeneral;
+		  specific: aSpecific;
+		  yourself
+]
+
+{ #category : 'private' }
+OPOntoUMLValidatorTest >> newUnnamedAssociationFrom: aSource to: aTarget withStereotype: aStereotypeClass [
+
+	| association |
+	association := OPUMLAssociation new.
+	OPUMLProperty new
+		name: '';
+		lowerValue: (OPUMLLiteralInteger new value: 1);
+		upperValue: (OPUMLLiteralUnlimitedNatural new value: 1);
+		owningAssociation: association;
+		type: aSource.
+	OPUMLProperty new
+		name: '';
+		lowerValue: (OPUMLLiteralInteger new value: 1);
+		upperValue: (OPUMLLiteralUnlimitedNatural new value: 1);
+		owningAssociation: association;
+		type: aTarget.
+	association memberEnds addAll: association ownedEnds.
+	association applyStereotype: aStereotypeClass new.
+	^ association
+]
+
+{ #category : 'private' }
+OPOntoUMLValidatorTest >> newUnnamedClassWithStereotype: aStereotypeClass [
+
+	^ OPUMLClass new
+		  applyStereotype: aStereotypeClass new;
+		  yourself
+]
+
 { #category : 'running' }
 OPOntoUMLValidatorTest >> tearDown [
 
@@ -169,6 +219,76 @@ OPOntoUMLValidatorTest >> testAllRulesHandleInvalidAssociationEndpointRelationsW
 ]
 
 { #category : 'tests' }
+OPOntoUMLValidatorTest >> testAntipatternRulesHandleUnnamedClassesWithoutCrashing [
+
+	| kindA kindB sub phase relator mediation parentRole childRole collective mixin subA subB genSet |
+	kindA := self newUnnamedClassWithStereotype: OntoUMLKind.
+	kindB := self newUnnamedClassWithStereotype: OntoUMLKind.
+	sub := self newUnnamedClassWithStereotype: OntoUMLRole.
+	self assertUnnamedWarningFor: OPOntoUMLDecIntAntipatternRule target: sub inModel: {
+			kindA.
+			kindB.
+			sub.
+			(self newGeneralizationFrom: kindA to: sub).
+			(self newGeneralizationFrom: kindB to: sub) }.
+
+	phase := self newUnnamedClassWithStereotype: OntoUMLPhase.
+	relator := self newUnnamedClassWithStereotype: OntoUMLRelator.
+	mediation := self newUnnamedAssociationFrom: relator to: phase withStereotype: OntoUMLMediation.
+	self assertUnnamedWarningFor: OPOntoUMLDepPhaseAntipatternRule target: mediation inModel: {
+			phase.
+			relator.
+			mediation }.
+
+	parentRole := self newUnnamedClassWithStereotype: OntoUMLRole.
+	childRole := self newUnnamedClassWithStereotype: OntoUMLRole.
+	self assertUnnamedWarningFor: OPOntoUMLFreeRoleAntipatternRule target: childRole inModel: {
+			parentRole.
+			childRole.
+			relator.
+			(self newGeneralizationFrom: parentRole to: childRole).
+			(self newUnnamedAssociationFrom: relator to: parentRole withStereotype: OntoUMLMediation) }.
+
+	collective := self newUnnamedClassWithStereotype: OntoUMLCollective.
+	self assertUnnamedWarningFor: OPOntoUMLHetCollAntipatternRule target: collective inModel: {
+			collective.
+			kindA.
+			kindB.
+			(self newUnnamedAssociationFrom: collective to: kindA withStereotype: OntoUMLMemberOf).
+			(self newUnnamedAssociationFrom: collective to: kindB withStereotype: OntoUMLMemberOf) }.
+
+	mixin := self newUnnamedClassWithStereotype: OntoUMLMixin.
+	subA := self newUnnamedClassWithStereotype: OntoUMLSubKind.
+	subB := self newUnnamedClassWithStereotype: OntoUMLSubKind.
+	self assertUnnamedWarningFor: OPOntoUMLMixIdenAntipatternRule target: mixin inModel: {
+			mixin.
+			kindA.
+			subA.
+			subB.
+			(self newGeneralizationFrom: kindA to: subA).
+			(self newGeneralizationFrom: kindA to: subB).
+			(self newGeneralizationFrom: mixin to: subA).
+			(self newGeneralizationFrom: mixin to: subB) }.
+
+	mixin := self newUnnamedClassWithStereotype: OntoUMLMixin.
+	self assertUnnamedWarningFor: OPOntoUMLMixRigAntipatternRule target: mixin inModel: {
+			mixin.
+			kindA.
+			kindB.
+			(self newGeneralizationFrom: mixin to: kindA).
+			(self newGeneralizationFrom: mixin to: kindB) }.
+
+	genSet := OPUMLGeneralizationSet new.
+	sub := self newGeneralizationFrom: kindA to: phase.
+	sub generalizationSets: { genSet }.
+	self assertUnnamedWarningFor: OPOntoUMLUndefPhaseAntipatternRule target: genSet inModel: {
+			kindA.
+			phase.
+			sub.
+			genSet }
+]
+
+{ #category : 'tests' }
 OPOntoUMLValidatorTest >> testExampleBloodDonationPassesVerificationsAndAntipatterns [
 
 	| model verifyResults antipatternResults classStereotypes associationStereotypes |
@@ -232,6 +352,63 @@ OPOntoUMLValidatorTest >> testForVerificationsAndForAntipatternsTitlesAndCategor
 	self assert: antipatternValidator ruleCategory equals: #antipattern.
 	self assert: antipatternValidator title equals: 'OntoUML Anti-patterns'.
 	self deny: verificationValidator validatesModelRoot description: 'OntoUML validator should skip root package validation'
+]
+
+{ #category : 'tests' }
+OPOntoUMLValidatorTest >> testRelationAntipatternRulesHandleUnnamedClassesWithoutCrashing [
+
+	| kind relatorA relatorB part wholeA wholeB subkind medA whole partA partB |
+	kind := self newUnnamedClassWithStereotype: OntoUMLKind.
+	relatorA := self newUnnamedClassWithStereotype: OntoUMLRelator.
+	relatorB := self newUnnamedClassWithStereotype: OntoUMLRelator.
+	self assertUnnamedWarningFor: OPOntoUMLMultDepAntipatternRule target: kind inModel: {
+			kind.
+			relatorA.
+			relatorB.
+			(self newUnnamedAssociationFrom: relatorA to: kind withStereotype: OntoUMLMediation).
+			(self newUnnamedAssociationFrom: relatorB to: kind withStereotype: OntoUMLMediation) }.
+
+	part := self newUnnamedClassWithStereotype: OntoUMLKind.
+	wholeA := self newUnnamedClassWithStereotype: OntoUMLRole.
+	wholeB := self newUnnamedClassWithStereotype: OntoUMLRole.
+	self assertUnnamedWarningFor: OPOntoUMLPartOverAntipatternRule target: part inModel: {
+			part.
+			kind.
+			wholeA.
+			wholeB.
+			(self newGeneralizationFrom: kind to: wholeA).
+			(self newGeneralizationFrom: kind to: wholeB).
+			(self newUnnamedAssociationFrom: wholeA to: part withStereotype: OntoUMLComponentOf).
+			(self newUnnamedAssociationFrom: wholeB to: part withStereotype: OntoUMLComponentOf) }.
+
+	subkind := self newUnnamedClassWithStereotype: OntoUMLSubKind.
+	medA := self newUnnamedAssociationFrom: relatorA to: kind withStereotype: OntoUMLMediation.
+	medA memberEnds second upperValue value: 2.
+	self assertUnnamedWarningFor: OPOntoUMLRelOverAntipatternRule target: relatorA inModel: {
+			relatorA.
+			kind.
+			subkind.
+			(self newGeneralizationFrom: kind to: subkind).
+			medA.
+			(self newUnnamedAssociationFrom: relatorA to: subkind withStereotype: OntoUMLMediation) }.
+
+	self assertUnnamedWarningFor: OPOntoUMLRelRigAntipatternRule target: relatorA inModel: {
+			relatorA.
+			kind.
+			(self newUnnamedAssociationFrom: relatorA to: kind withStereotype: OntoUMLMediation) }.
+
+	whole := self newUnnamedClassWithStereotype: OntoUMLKind.
+	partA := self newUnnamedClassWithStereotype: OntoUMLRole.
+	partB := self newUnnamedClassWithStereotype: OntoUMLRole.
+	self assertUnnamedWarningFor: OPOntoUMLWholeOverAntipatternRule target: whole inModel: {
+			whole.
+			kind.
+			partA.
+			partB.
+			(self newGeneralizationFrom: kind to: partA).
+			(self newGeneralizationFrom: kind to: partB).
+			(self newUnnamedAssociationFrom: whole to: partA withStereotype: OntoUMLComponentOf).
+			(self newUnnamedAssociationFrom: whole to: partB withStereotype: OntoUMLComponentOf) }
 ]
 
 { #category : 'tests' }
@@ -439,4 +616,62 @@ OPOntoUMLValidatorTest >> testValidatedObjectsInAndModelContextExtractFlatOntoUm
 			generalization.
 			generalizationSet }.
 	self assertCollection: (validator modelContextFor: model) hasSameElements: validatedObjects
+]
+
+{ #category : 'tests' }
+OPOntoUMLValidatorTest >> testValidatedObjectsInRecursivelyIncludesNestedPackagesAndSkipsCommonTypes [
+
+	| rootPackage commonTypesPackage subPackage deepPackage kind mode deepClass association generalization generalizationSet validator validatedObjects validationResults |
+	rootPackage := OPUMLPackage new name: 'Root'.
+	commonTypesPackage := OPUmlCommonTypesFactory new commonTypesPackage.
+	subPackage := OPUMLPackage new name: 'DomainSubPackage'.
+	deepPackage := OPUMLPackage new name: 'DeepSubPackage'.
+
+	kind := OPUMLClass new
+		        name: 'Person';
+		        applyStereotype: OntoUMLKind new;
+		        yourself.
+	mode := OPUMLClass new
+		        name: 'UncharacterizedMode';
+		        applyStereotype: OntoUMLMode new;
+		        yourself.
+	deepClass := OPUMLClass new
+		             name: 'NestedSubKind';
+		             applyStereotype: OntoUMLSubKind new;
+		             yourself.
+	generalization := OPUMLGeneralization new
+		                  general: kind;
+		                  specific: deepClass;
+		                  yourself.
+	generalizationSet := OPUMLGeneralizationSet new
+		                     generalizations: { generalization };
+		                     yourself.
+	association := OPUMLAssociation new name: 'assoc'.
+
+	deepPackage packagedElements add: deepClass.
+	subPackage packagedElements addAll: {
+			kind.
+			mode.
+			association.
+			generalizationSet.
+			deepPackage }.
+	rootPackage packagedElements addAll: {
+			commonTypesPackage.
+			subPackage }.
+
+	validator := OPOntoUMLValidator forVerifications.
+	validatedObjects := validator validatedObjectsIn: rootPackage.
+	self assertCollection: validatedObjects hasSameElements: {
+			kind.
+			mode.
+			deepClass.
+			association.
+			generalization.
+			generalizationSet }.
+
+	validationResults := validator validate: rootPackage.
+	self
+		assert: (validationResults messages anySatisfy: [ :each |
+				 each objectReference == mode and: [ each rule class == OPOntoUMLCharacterizedRule ] ])
+		description: 'Validator must report verification errors on classes inside nested packages'
 ]

@@ -51,10 +51,10 @@ OPOntoUMLMixRigAntipatternRule >> validateObject: aVerifiedObject inModel: aVeri
 		                    self class rigidTypes includes: (OntoUMLModelQuery getStereotypeClass: element) ].
 	hasAntiRigidSubtypes := subtypes anySatisfy: [ :element |
 		                        self class antiRigidTypes includes: (OntoUMLModelQuery getStereotypeClass: element) ].
-	(subtypes asSet size = 1 or: (hasRigidSubtypes and: hasAntiRigidSubtypes) not) ifTrue: [
-			^ { (self
-				   warningFor: aVerifiedObject
-				   text:
-				   (String streamContents: [ :stream | stream << 'All subtypes of Mixin ' << aVerifiedObject name << ' have same rigidity.' ])) } ].
+	(subtypes asSet size = 1 or: [ (hasRigidSubtypes and: [ hasAntiRigidSubtypes ]) not ]) ifTrue: [
+			^ { (self warningFor: aVerifiedObject text: (String streamContents: [ :stream |
+						    stream << 'All subtypes of Mixin '.
+						    stream << (self displayNameFor: aVerifiedObject).
+						    stream << ' have same rigidity.' ])) } ].
 	^ {  }
 ]

@@ -48,9 +48,11 @@ OPOntoUMLMultDepAntipatternRule >> validateObject: aVerifiedObject inModel: aVer
 		                getAssociationsFrom: aVerifiedModel
 		                withStereotype: OntoUMLMediation
 		                filterBy: [ :object |
-		                object memberEnds first type == aVerifiedObject or: object memberEnds second type == aVerifiedObject ].
+		                object memberEnds first type == aVerifiedObject or: [ object memberEnds second type == aVerifiedObject ] ].
 	associations size < 2 ifTrue: [ ^ {  } ].
 	(self relatorHierarchyExistsFor: associations with: aVerifiedObject) ifTrue: [ ^ {  } ].
 	^ { (self warningFor: aVerifiedObject text: (String streamContents: [ :stream |
-			    stream << 'Sortal ' << aVerifiedObject name << ' is directly connected to two or more mediations.' ])) }
+				    stream << 'Sortal '.
+				    stream << (self displayNameFor: aVerifiedObject).
+				    stream << ' is directly connected to two or more mediations.' ])) }
 ]

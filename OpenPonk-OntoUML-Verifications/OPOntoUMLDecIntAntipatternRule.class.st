@@ -52,10 +52,8 @@ OPOntoUMLDecIntAntipatternRule >> validateObject: aVerifiedObject inModel: aVeri
 	| supertypes |
 	supertypes := self getConcreteParentsFor: aVerifiedObject from: aVerifiedModel.
 	supertypes size > 1 ifFalse: [ ^ {  } ].
-	"ifTrue"
-	^ { (self
-		   warningFor: aVerifiedObject
-		   text:
-		   (String streamContents: [ :stream |
-			    stream << 'Element ' << aVerifiedObject name << ' has more than one non-abstract parent.' ])) }
+	^ { (self warningFor: aVerifiedObject text: (String streamContents: [ :stream |
+				    stream << 'Element '.
+				    stream << (self displayNameFor: aVerifiedObject).
+				    stream << ' has more than one non-abstract parent.' ])) }
 ]

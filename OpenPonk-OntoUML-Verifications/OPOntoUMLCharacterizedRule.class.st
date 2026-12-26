@@ -47,10 +47,11 @@ OPOntoUMLCharacterizedRule >> validateObject: aVerifiedObject inModel: aVerified
 OPOntoUMLCharacterizedRule >> verifyMultiplicity: aVerifiedObject forCharacterization: aCharacterization [
 
 	| multiplicity |
-	multiplicity := (aCharacterization memberEnds reject: [ :characterizationProperty |
-		                 characterizationProperty type = aVerifiedObject ]) first.
-	(multiplicity lower = 1 and: multiplicity upper = 1) ifFalse: [
+	multiplicity := aCharacterization memberEnds
+		                detect: [ :characterizationProperty | characterizationProperty type ~= aVerifiedObject ]
+		                ifNone: [ aCharacterization memberEnds first ].
+	(multiplicity lower = 1 and: [ multiplicity upper = 1 ]) ifFalse: [
 			^ { (self errorFor: aVerifiedObject text: (self class getStereotype: aVerifiedObject) class name
-				   , ' characterization is invalid because other end of characteristion does not have multiplicity set to 1.') } ].
+				   , ' characterization is invalid because other end of characterization does not have multiplicity set to 1.') } ].
 	^ {  }
 ]

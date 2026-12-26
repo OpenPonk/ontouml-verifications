@@ -70,10 +70,9 @@ OPOntoUMLMixIdenAntipatternRule >> validateObject: aVerifiedObject inModel: aVer
 
 	| subtypes |
 	subtypes := OntoUMLModelQuery getChildrenOf: aVerifiedObject from: aVerifiedModel.
-	((subtypes allSatisfy: [ :subtype | OntoUMLModelQuery isStereotypeOf: subtype oclKindOf: 'Sortal' ]) and:
-		 (self checkForIdentityOverlapFor: subtypes)) ifFalse: [ ^ {  } ].
-	"else"
+	((subtypes allSatisfy: [ :subtype | OntoUMLModelQuery isStereotypeOf: subtype oclKindOf: 'Sortal' ]) and: [
+		 self checkForIdentityOverlapFor: subtypes ]) ifFalse: [ ^ {  } ].
 	^ { (self
 		   warningFor: aVerifiedObject
-		   text: aVerifiedObject name , ' has only sortal subtypes that follow the same identity principle.') }
+		   text: (self displayNameFor: aVerifiedObject) , ' has only sortal subtypes that follow the same identity principle.') }
 ]

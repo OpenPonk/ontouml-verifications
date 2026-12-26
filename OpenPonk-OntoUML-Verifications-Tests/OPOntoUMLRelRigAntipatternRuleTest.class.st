@@ -43,7 +43,7 @@ OPOntoUMLRelRigAntipatternRuleTest >> testInvalidModel [
 	self assert: message class identicalTo: OPValidationWarning.
 	self assert: message objectReference identicalTo: relator.
 	self assert: message rule class identicalTo: OPOntoUMLRelRigAntipatternRule.
-	self assert: message messageText equals: 'Relator relator is directly conected to rigid element'.
+	self assert: message messageText equals: 'Relator relator is directly connected to rigid element'.
 	self assert: message documentationReference equals: 'https://ontouml.readthedocs.io/en/latest/anti-patterns/RelRig/index.html'
 ]
 

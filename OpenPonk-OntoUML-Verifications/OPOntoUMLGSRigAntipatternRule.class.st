@@ -28,8 +28,9 @@ OPOntoUMLGSRigAntipatternRule >> createWarningMessagesFor: aGenSet [
 
 	^ aGenSet generalizations collect: [ :generalization |
 			  self warningFor: generalization text: (String streamContents: [ :stream |
-						   stream << 'Generalization set ' << (aGenSet name ifNil: [ 'unnamed' ])
-						   << ' contains rigid subtype that has both rigid and anti-rigid subtype.' ]) ]
+						   stream << 'Generalization set '.
+						   stream << (self displayNameFor: aGenSet).
+						   stream << ' contains rigid subtype that has both rigid and anti-rigid subtype.' ]) ]
 ]
 
 { #category : 'verification' }

@@ -66,10 +66,9 @@ OPOntoUMLHetCollAntipatternRule >> validateObject: aVerifiedObject inModel: aVer
 		         filterBy: [ :memberOf | ancestorsAndSelf includes: memberOf memberEnds first type ].
 
 	parts size > 1 ifTrue: [
-			^ { (self
-				   warningFor: aVerifiedObject
-				   text:
-				   (String streamContents: [ :stream |
-					    stream << 'Collective ' << aVerifiedObject name << ' contains multiple different parts.' ])) } ].
+			^ { (self warningFor: aVerifiedObject text: (String streamContents: [ :stream |
+						    stream << 'Collective '.
+						    stream << (self displayNameFor: aVerifiedObject).
+						    stream << ' contains multiple different parts.' ])) } ].
 	^ {  }
 ]

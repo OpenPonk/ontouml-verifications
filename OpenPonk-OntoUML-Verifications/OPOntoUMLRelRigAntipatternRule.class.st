@@ -42,9 +42,8 @@ OPOntoUMLRelRigAntipatternRule >> validateObject: aVerifiedRelator inModel: aVer
 					 end type ~= aVerifiedRelator and: [
 						 (OntoUMLModelQuery isStereotypeOf: end type oclKindOf: 'RigidSortal') and: [ end isReadOnly not ] ] ] ]) ifFalse: [ ^ {  } ].
 
-	^ { (self
-		   warningFor: aVerifiedRelator
-		   text:
-		   (String streamContents: [ :stream |
-			    stream << 'Relator ' << aVerifiedRelator name << ' is directly conected to rigid element' ])) }
+	^ { (self warningFor: aVerifiedRelator text: (String streamContents: [ :stream |
+				    stream << 'Relator '.
+				    stream << (self displayNameFor: aVerifiedRelator).
+				    stream << ' is directly connected to rigid element' ])) }
 ]

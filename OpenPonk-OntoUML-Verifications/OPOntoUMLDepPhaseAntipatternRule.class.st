@@ -39,9 +39,9 @@ OPOntoUMLDepPhaseAntipatternRule >> validateObject: aVerifiedMediation inModel: 
 	(OntoUMLModelQuery getStereotypeClass: source) = OntoUMLPhase ifTrue: [ phases add: source ].
 	(OntoUMLModelQuery getStereotypeClass: target) = OntoUMLPhase ifTrue: [ phases add: target ].
 	phases size < 1 ifTrue: [ ^ {  } ].
-	"else"
 	^ phases collect: [ :phase |
-			  self
-				  warningFor: phase
-				  text: (String streamContents: [ :stream | stream << 'Phase ' << phase name << ' is part of Mediation association.' ]) ]
+			  self warningFor: phase text: (String streamContents: [ :stream |
+						   stream << 'Phase '.
+						   stream << (self displayNameFor: phase).
+						   stream << ' is part of Mediation association.' ]) ]
 ]

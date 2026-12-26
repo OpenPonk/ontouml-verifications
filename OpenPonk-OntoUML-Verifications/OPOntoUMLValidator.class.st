@@ -37,6 +37,17 @@ OPOntoUMLValidator class >> settingsOn: aBuilder [
 	OPValidationSettings addSettingsFor: self forAntipatterns allRules to: aBuilder inGroup: #ontoumlAntipatterns
 ]
 
+{ #category : 'private' }
+OPOntoUMLValidator >> collectPackagedElementsFrom: aPackage into: aCollection [
+
+	aPackage packagedElements do: [ :eachElement |
+			(eachElement isKindOf: OPUMLPackage)
+				ifTrue: [
+						eachElement name = OPUmlCommonTypesFactory commonTypesPackageName ifFalse: [
+							self collectPackagedElementsFrom: eachElement into: aCollection ] ]
+				ifFalse: [ aCollection add: eachElement ] ]
+]
+
 { #category : 'accessing' }
 OPOntoUMLValidator >> modelContextFor: aModel [
 
@@ -61,7 +72,8 @@ OPOntoUMLValidator >> title [
 OPOntoUMLValidator >> validatedObjectsIn: aModel [
 
 	| elements verifiedObjects generalizations |
-	elements := aModel packagedElements.
+	elements := OrderedCollection new.
+	self collectPackagedElementsFrom: aModel into: elements.
 	verifiedObjects := OrderedCollection new.
 	elements
 		select: [ :eachElement | (eachElement isKindOf: OPUMLClass) or: [ eachElement isKindOf: OPUMLAssociation ] ]

@@ -32,7 +32,9 @@ OPOntoUMLRelatorMediationDependencyRule class >> verifiedStereotypes [
 OPOntoUMLRelatorMediationDependencyRule >> getUpperBoundMultiplicityOf: aMediation for: aVerifiedObject [
 
 	| multiplicity |
-	multiplicity := (aMediation memberEnds reject: [ :mediationProperty | mediationProperty type = aVerifiedObject ]) first.
+	multiplicity := aMediation memberEnds
+		                detect: [ :mediationProperty | mediationProperty type ~= aVerifiedObject ]
+		                ifNone: [ aMediation memberEnds second ].
 	^ multiplicity lower
 ]
 

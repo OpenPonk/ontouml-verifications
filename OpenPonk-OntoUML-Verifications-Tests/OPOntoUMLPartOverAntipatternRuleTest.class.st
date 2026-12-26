@@ -49,7 +49,26 @@ OPOntoUMLPartOverAntipatternRuleTest >> getValidModel [
 
 { #category : 'constants' }
 OPOntoUMLPartOverAntipatternRuleTest >> getVerifiedStereotypes [
-	^ { OntoUMLKind. OntoUMLCollective. OntoUMLQuantity. OntoUMLSubKind. OntoUMLPhase. OntoUMLRole. OntoUMLRoleMixin. OntoUMLCategory. OntoUMLMixin. }.
+
+	^ {
+		  OntoUMLKind.
+		  OntoUMLCollective.
+		  OntoUMLQuantity.
+		  OntoUMLSubKind.
+		  OntoUMLPhase.
+		  OntoUMLRole.
+		  OntoUMLRoleMixin.
+		  OntoUMLPhaseMixin.
+		  OntoUMLCategory.
+		  OntoUMLMixin }
+]
+
+{ #category : 'tests' }
+OPOntoUMLPartOverAntipatternRuleTest >> testCanValidatePhaseMixin [
+
+	| phaseMixin |
+	phaseMixin := self createClass: 'EligiblePart' withStereotype: OntoUMLPhaseMixin.
+	self assert: (self getTestedClass canValidate: phaseMixin) description: 'PartOver rule must validate PhaseMixin parts'
 ]
 
 { #category : 'tests' }

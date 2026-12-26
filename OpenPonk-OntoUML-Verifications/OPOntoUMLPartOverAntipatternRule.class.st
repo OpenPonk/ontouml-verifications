@@ -25,7 +25,18 @@ OPOntoUMLPartOverAntipatternRule class >> targetClass [
 
 { #category : 'constants' }
 OPOntoUMLPartOverAntipatternRule class >> verifiedStereotypes [
-	^ { OntoUMLKind. OntoUMLCollective. OntoUMLQuantity. OntoUMLSubKind. OntoUMLPhase. OntoUMLRole. OntoUMLRoleMixin. OntoUMLCategory. OntoUMLMixin. }.
+
+	^ {
+		  OntoUMLKind.
+		  OntoUMLCollective.
+		  OntoUMLQuantity.
+		  OntoUMLSubKind.
+		  OntoUMLPhase.
+		  OntoUMLRole.
+		  OntoUMLRoleMixin.
+		  OntoUMLPhaseMixin.
+		  OntoUMLCategory.
+		  OntoUMLMixin }
 ]
 
 { #category : 'verification' }
@@ -53,10 +64,12 @@ OPOntoUMLPartOverAntipatternRule >> validateObject: aVerifiedPart inModel: aVeri
 	| partWholeAs mixins |
 	partWholeAs := self getPartWholeAssociationsFor: aVerifiedPart from: aVerifiedModel.
 	partWholeAs ifEmpty: [ ^ {  } ].
-	mixins := (partWholeAs collect: [ :association | OntoUMLModelQuery getSourceFrom: association ]) select: [ :entity |
-		          OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'MixinClass' ].
-	((self checkUpperMultiplicityFor: partWholeAs) and:
-		 ((self checkForOverlap: partWholeAs) or: (self checkOverlapForMixins: mixins from: aVerifiedModel))) ifFalse: [ ^ {  } ].
-	"else"
-	^ { (self warningFor: aVerifiedPart text: aVerifiedPart name , ' is part of multiple wholes that have possible overlap.') }
+	mixins := partWholeAs
+		          collect: [ :association | OntoUMLModelQuery getSourceFrom: association ]
+		          thenSelect: [ :entity | OntoUMLModelQuery isStereotypeOf: entity oclKindOf: 'MixinClass' ].
+	((self checkUpperMultiplicityFor: partWholeAs) and: [
+		 (self checkForOverlap: partWholeAs) or: [ self checkOverlapForMixins: mixins from: aVerifiedModel ] ]) ifFalse: [ ^ {  } ].
+	^ { (self
+		   warningFor: aVerifiedPart
+		   text: (self displayNameFor: aVerifiedPart) , ' is part of multiple wholes that have possible overlap.') }
 ]

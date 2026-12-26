@@ -62,6 +62,6 @@ OPOntoUMLRelOverAntipatternRule >> validateObject: aVerifiedRelator inModel: aVe
 		 (self checkForOverlap: mediatedEnds) or: [ self checkOverlapForMixins: mixins from: aVerifiedModel ] ]) ifFalse: [ ^ {  } ].
 	^ { (self warningFor: aVerifiedRelator text: (String streamContents: [ :stream |
 				    stream << 'Relator '.
-				    stream << aVerifiedRelator name.
+				    stream << (self displayNameFor: aVerifiedRelator).
 				    stream << ' is mediated by multiple elements with possible overlap.' ])) }
 ]

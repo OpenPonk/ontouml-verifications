@@ -139,6 +139,12 @@ OPOntoUMLValidationRule >> directSuperclassesOf: anElement inModel: aModel [
 ]
 
 { #category : 'verification' }
+OPOntoUMLValidationRule >> displayNameFor: anElement [
+
+	^ anElement name ifNil: [ 'unnamed' ]
+]
+
+{ #category : 'verification' }
 OPOntoUMLValidationRule >> fulfillsRelationalDependency: aRelation [
 
 	| sourceLowerBound targetLowerBound |

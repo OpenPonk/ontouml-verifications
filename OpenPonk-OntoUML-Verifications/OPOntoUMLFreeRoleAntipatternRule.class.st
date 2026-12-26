@@ -58,7 +58,9 @@ OPOntoUMLFreeRoleAntipatternRule >> validateObject: aVerifiedObject inModel: aVe
 	"Check for FreeRole occurence."
 	(self isFreeRoleOccuringFor: aVerifiedObject withModel: aVerifiedModel) ifTrue: [
 			^ { (self warningFor: aVerifiedObject text: (String streamContents: [ :stream |
-					    stream << 'Role ' << aVerifiedObject name << ' should be directly connected with at least one relation.' ])) } ].
+						    stream << 'Role '.
+						    stream << (self displayNameFor: aVerifiedObject).
+						    stream << ' should be directly connected with at least one relation.' ])) } ].
 	"Role with unfullfiled relation dependency is covered by verifications."
 	^ {  }
 ]

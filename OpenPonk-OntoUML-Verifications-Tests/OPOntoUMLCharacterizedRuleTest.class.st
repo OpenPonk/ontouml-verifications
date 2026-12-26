@@ -47,6 +47,32 @@ OPOntoUMLCharacterizedRuleTest >> testInvalidModel [
 ]
 
 { #category : 'tests' }
+OPOntoUMLCharacterizedRuleTest >> testSelfCharacterizationValidatesOppositeEndMultiplicityWithoutCrashing [
+
+	| mode selfCharacterization model result invalidMessages message |
+	mode := self createClass: 'Belief' withStereotype: OntoUMLMode.
+	selfCharacterization := self createAssociationFrom: mode to: mode.
+	selfCharacterization applyStereotype: OntoUMLCharacterization new.
+	model := {
+		         mode.
+		         selfCharacterization }.
+
+	result := OPValidationResults new.
+	result addResults: (self getTestedClass validate: mode inModel: model).
+	self assertEmpty: result messages.
+
+	selfCharacterization memberEnds first lowerValue value: 0.
+	invalidMessages := self getTestedClass validate: mode inModel: model.
+	self assert: invalidMessages size equals: 1.
+	message := invalidMessages anyOne.
+	self assert: message class identicalTo: OPValidationError.
+	self assert: message objectReference identicalTo: mode.
+	self
+		assert: message messageText
+		equals: 'OntoUMLMode characterization is invalid because other end of characterization does not have multiplicity set to 1.'
+]
+
+{ #category : 'tests' }
 OPOntoUMLCharacterizedRuleTest >> testValidModel [
 
 	| quality association kind model result |
@@ -87,7 +113,7 @@ OPOntoUMLCharacterizedRuleTest >> testVerifyMultiplicityForCharacterization [
 	self assert: message rule class identicalTo: OPOntoUMLCharacterizedRule.
 	self
 		assert: message messageText
-		equals: 'OntoUMLMode characterization is invalid because other end of characteristion does not have multiplicity set to 1.'
+		equals: 'OntoUMLMode characterization is invalid because other end of characterization does not have multiplicity set to 1.'
 ]
 
 { #category : 'tests' }

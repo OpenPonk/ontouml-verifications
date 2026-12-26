@@ -40,7 +40,26 @@ OPOntoUMLWholeOverAntipatternRuleTest >> getTestedClass [
 
 { #category : 'constants' }
 OPOntoUMLWholeOverAntipatternRuleTest >> getVerifiedStereotypes [
-	^ { OntoUMLKind. OntoUMLCollective. OntoUMLQuantity. OntoUMLSubKind. OntoUMLPhase. OntoUMLRole. OntoUMLRoleMixin. OntoUMLCategory. OntoUMLMixin. }.
+
+	^ {
+		  OntoUMLKind.
+		  OntoUMLCollective.
+		  OntoUMLQuantity.
+		  OntoUMLSubKind.
+		  OntoUMLPhase.
+		  OntoUMLRole.
+		  OntoUMLRoleMixin.
+		  OntoUMLPhaseMixin.
+		  OntoUMLCategory.
+		  OntoUMLMixin }
+]
+
+{ #category : 'tests' }
+OPOntoUMLWholeOverAntipatternRuleTest >> testCanValidatePhaseMixin [
+
+	| phaseMixin |
+	phaseMixin := self createClass: 'EligibleWhole' withStereotype: OntoUMLPhaseMixin.
+	self assert: (self getTestedClass canValidate: phaseMixin) description: 'WholeOver rule must validate PhaseMixin wholes'
 ]
 
 { #category : 'tests' }

@@ -61,7 +61,9 @@ OPOntoUMLUndefPhaseAntipatternRule >> aspectsExistFor: aElement inModel: aModel 
 OPOntoUMLUndefPhaseAntipatternRule >> createVerificationMessageFor: aVerifiedPhase [
 
 	^ self warningFor: aVerifiedPhase text: (String streamContents: [ :stream |
-			   stream << 'Parents of ' << aVerifiedPhase name << ' phase don''t have any attributes or qualities.' ])
+				   stream << 'Parents of '.
+				   stream << (self displayNameFor: aVerifiedPhase).
+				   stream << ' phase don''t have any attributes or qualities.' ])
 ]
 
 { #category : 'validating' }
