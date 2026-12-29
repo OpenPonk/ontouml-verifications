@@ -38,7 +38,7 @@ OPOntoUMLHomoFuncAntipatternRule >> hasKindAsAncestor: aElement [
 { #category : 'testing' }
 OPOntoUMLHomoFuncAntipatternRule >> isFunctionalComplex: aElement in: aModel [
 
-	| stereotype |
+	| stereotype sortalDescendants |
 	(aElement oclIsKindOf: #Class) ifFalse: [ ^ false ].
 	stereotype := OntoUMLModelQuery getStereotype: aElement.
 	"if aElement stereotype = kind -> return true"
@@ -48,10 +48,11 @@ OPOntoUMLHomoFuncAntipatternRule >> isFunctionalComplex: aElement in: aModel [
 		 OntoUMLSubKind.
 		 OntoUMLRole.
 		 OntoUMLPhase } includes: stereotype class) ifTrue: [ ^ self hasKindAsAncestor: aElement ].
-	"if aElement stereotype is non-sortal and all its sortal children fulfill previous two conditions -> return true"
-	^ (OntoUMLModelQuery is: stereotype oclKindOf: 'Sortal') not and: [
-		  (OntoUMLModelQuery getDescendantsFor: aElement from: aModel) allSatisfy: [ :child |
-			  self isFunctionalComplex: child in: aModel ] ]
+	"if aElement stereotype is non-sortal and all its sortal descendants fulfill previous two conditions -> return true"
+	(OntoUMLModelQuery is: stereotype oclKindOf: 'MixinClass') ifFalse: [ ^ false ].
+	sortalDescendants := self sortalDescendantsOf: aElement in: aModel.
+	^ sortalDescendants isNotEmpty and: [
+		  sortalDescendants allSatisfy: [ :eachDescendant | self isFunctionalComplex: eachDescendant in: aModel ] ]
 ]
 
 { #category : 'validating' }

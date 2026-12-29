@@ -165,6 +165,55 @@ OPOntoUMLHomoFuncAntipatternRuleTest >> testIsFunctionalComplexIn [
 ]
 
 { #category : 'tests' }
+OPOntoUMLHomoFuncAntipatternRuleTest >> testNonSortalGeneralizationCycleTerminatesAndResolvesSortalDescendants [
+
+	| cycleModel mixA mixB part componentOf rule results kindChild cycleWithKindModel componentOfWithKind |
+	rule := self getTestedClass new.
+	cycleModel := OntoUMLPlugin new newModel.
+	mixA := self createClass: 'MixA' withStereotype: OntoUMLMixin.
+	mixB := self createClass: 'MixB' withStereotype: OntoUMLMixin.
+	part := self createClass: 'Part' withStereotype: OntoUMLKind.
+	self createGeneralizationFor: mixB withSpecific: mixA.
+	self createGeneralizationFor: mixA withSpecific: mixB.
+	componentOf := self createAssociationFrom: mixA to: part with: OntoUMLComponentOf new.
+	componentOf memberEnds second lowerValue: (OPUMLLiteralInteger new value: 2).
+	cycleModel packagedElements addAll: {
+			mixA.
+			mixB.
+			part.
+			componentOf }.
+
+	self
+		deny: (rule isFunctionalComplex: mixA in: cycleModel packagedElements)
+		description: 'Non-sortal generalization cycle without sortal descendants must not recurse infinitely or match'.
+	results := OPOntoUMLValidator forAntipatterns validate: cycleModel.
+	self assertEmpty: (results messages select: [ :eachMessage | eachMessage rule class = self getTestedClass ]).
+
+	cycleWithKindModel := OntoUMLPlugin new newModel.
+	mixA := self createClass: 'MixA' withStereotype: OntoUMLMixin.
+	mixB := self createClass: 'MixB' withStereotype: OntoUMLMixin.
+	kindChild := self createClass: 'WholeKind' withStereotype: OntoUMLKind.
+	part := self createClass: 'Part' withStereotype: OntoUMLKind.
+	self createGeneralizationFor: mixB withSpecific: mixA.
+	self createGeneralizationFor: mixA withSpecific: mixB.
+	self createGeneralizationFor: mixB withSpecific: kindChild.
+	componentOfWithKind := self createAssociationFrom: mixA to: part with: OntoUMLComponentOf new.
+	componentOfWithKind memberEnds second lowerValue: (OPUMLLiteralInteger new value: 2).
+	cycleWithKindModel packagedElements addAll: {
+			mixA.
+			mixB.
+			kindChild.
+			part.
+			componentOfWithKind }.
+
+	self
+		assert: (rule isFunctionalComplex: mixA in: cycleWithKindModel packagedElements)
+		description: 'Non-sortal cycle with functional complex sortal descendant must terminate and match'.
+	results := OPOntoUMLValidator forAntipatterns validate: cycleWithKindModel.
+	self assert: (results messages count: [ :eachMessage | eachMessage rule class = self getTestedClass ]) equals: 1
+]
+
+{ #category : 'tests' }
 OPOntoUMLHomoFuncAntipatternRuleTest >> testUnnamedKindWholeDoesNotCrash [
 
 	| unnamedKind part componentOf model messages |
@@ -183,6 +232,42 @@ OPOntoUMLHomoFuncAntipatternRuleTest >> testUnnamedKindWholeDoesNotCrash [
 	self assert: messages first class identicalTo: OPValidationWarning.
 	self assert: messages first objectReference identicalTo: unnamedKind.
 	self assert: messages first messageText equals: 'Functional complex is composed from single unique type of part.'
+]
+
+{ #category : 'tests' }
+OPOntoUMLHomoFuncAntipatternRuleTest >> testUnstereotypedChildlessNonSortalAndMomentsAreNotFunctionalComplexes [
+
+	| rule part unstereotyped childlessMixin childlessCategory relator mode quality candidates |
+	rule := self getTestedClass new.
+	part := self createClass: 'Part' withStereotype: OntoUMLKind.
+	unstereotyped := OPUMLClass new
+		                 name: 'PlainClass';
+		                 yourself.
+	childlessMixin := self createClass: 'EmptyMixin' withStereotype: OntoUMLMixin.
+	childlessCategory := self createClass: 'EmptyCategory' withStereotype: OntoUMLCategory.
+	relator := self createClass: 'Relator' withStereotype: OntoUMLRelator.
+	mode := self createClass: 'Mode' withStereotype: OntoUMLMode.
+	quality := self createClass: 'Quality' withStereotype: OntoUMLQuality.
+	candidates := {
+		              unstereotyped.
+		              childlessMixin.
+		              childlessCategory.
+		              relator.
+		              mode.
+		              quality }.
+
+	candidates do: [ :eachCandidate |
+			| componentOf model |
+			componentOf := self createAssociationFrom: eachCandidate to: part with: OntoUMLComponentOf new.
+			componentOf memberEnds second lowerValue: (OPUMLLiteralInteger new value: 2).
+			model := {
+				         eachCandidate.
+				         part.
+				         componentOf }.
+			self
+				deny: (rule isFunctionalComplex: eachCandidate in: model)
+				description: eachCandidate name , ' must not be recognized as a functional complex'.
+			self assertEmpty: (self getTestedClass validate: componentOf inModel: model) ]
 ]
 
 { #category : 'tests' }
